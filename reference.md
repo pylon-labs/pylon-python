@@ -1687,7 +1687,7 @@ client.call_recordings.create(
 <dl>
 <dd>
 
-**recording_id:** `typing.Optional[str]` — Your unique ID for this recording. Pylon deduplicates on recording_id and app_type: a request that reuses a recording_id returns the existing recording unchanged. Send a unique value for every call; if you omit it, every request after the first returns the same recording.
+**recording_id:** `typing.Optional[str]` — Your unique ID for this recording. Pylon deduplicates on recording_id and app_type: a request that reuses a recording_id returns the existing recording unchanged. Send a unique value for every call; if you omit it, every request after the first returns the same recording. Maximum 191 characters.
     
 </dd>
 </dl>
