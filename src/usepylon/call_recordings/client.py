@@ -85,7 +85,7 @@ class CallRecordingsClient:
             The email of the Pylon user who owns the recording. Counted as a participant, so it does not need to be repeated in participant_emails.
 
         recording_id : typing.Optional[str]
-            Your unique ID for this recording. Pylon deduplicates on recording_id and app_type: a request that reuses a recording_id returns the existing recording unchanged. Send a unique value for every call; if you omit it, every request after the first returns the same recording.
+            Your unique ID for this recording. Pylon deduplicates on recording_id and app_type: a request that reuses a recording_id returns the existing recording unchanged. Send a unique value for every call; if you omit it, every request after the first returns the same recording. Maximum 191 characters.
 
         recording_url : typing.Optional[str]
             A link to the recording in your call recorder. Maximum 255 characters.
@@ -383,7 +383,7 @@ class AsyncCallRecordingsClient:
             The email of the Pylon user who owns the recording. Counted as a participant, so it does not need to be repeated in participant_emails.
 
         recording_id : typing.Optional[str]
-            Your unique ID for this recording. Pylon deduplicates on recording_id and app_type: a request that reuses a recording_id returns the existing recording unchanged. Send a unique value for every call; if you omit it, every request after the first returns the same recording.
+            Your unique ID for this recording. Pylon deduplicates on recording_id and app_type: a request that reuses a recording_id returns the existing recording unchanged. Send a unique value for every call; if you omit it, every request after the first returns the same recording. Maximum 191 characters.
 
         recording_url : typing.Optional[str]
             A link to the recording in your call recorder. Maximum 255 characters.
