@@ -150,6 +150,7 @@ if typing.TYPE_CHECKING:
     from .get_email_suppressions_response_body import GetEmailSuppressionsResponseBody
     from .get_feature_request_response_body import GetFeatureRequestResponseBody
     from .get_issue_followers_response_body import GetIssueFollowersResponseBody
+    from .get_issue_message_response_body import GetIssueMessageResponseBody
     from .get_issue_messages_response_body import GetIssueMessagesResponseBody
     from .get_issue_response_body import GetIssueResponseBody
     from .get_issue_statuses_response_body import GetIssueStatusesResponseBody
@@ -185,6 +186,7 @@ if typing.TYPE_CHECKING:
     from .get_user_roles_response_body import GetUserRolesResponseBody
     from .get_user_statuses_response_body import GetUserStatusesResponseBody
     from .get_users_response_body import GetUsersResponseBody
+    from .google_chat_info import GoogleChatInfo
     from .import_contact_request_body import ImportContactRequestBody
     from .import_contact_request_body_portal_role import ImportContactRequestBodyPortalRole
     from .import_contact_response_body import ImportContactResponseBody
@@ -228,6 +230,9 @@ if typing.TYPE_CHECKING:
     from .message import Message
     from .message_author import MessageAuthor
     from .message_reaction import MessageReaction
+    from .message_reaction_response_body import MessageReactionResponseBody
+    from .message_with_full_body import MessageWithFullBody
+    from .microsoft_teams_info import MicrosoftTeamsInfo
     from .milestone import Milestone
     from .mini_account import MiniAccount
     from .mini_contact import MiniContact
@@ -490,6 +495,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "GetEmailSuppressionsResponseBody": ".get_email_suppressions_response_body",
     "GetFeatureRequestResponseBody": ".get_feature_request_response_body",
     "GetIssueFollowersResponseBody": ".get_issue_followers_response_body",
+    "GetIssueMessageResponseBody": ".get_issue_message_response_body",
     "GetIssueMessagesResponseBody": ".get_issue_messages_response_body",
     "GetIssueResponseBody": ".get_issue_response_body",
     "GetIssueStatusesResponseBody": ".get_issue_statuses_response_body",
@@ -525,6 +531,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "GetUserRolesResponseBody": ".get_user_roles_response_body",
     "GetUserStatusesResponseBody": ".get_user_statuses_response_body",
     "GetUsersResponseBody": ".get_users_response_body",
+    "GoogleChatInfo": ".google_chat_info",
     "ImportContactRequestBody": ".import_contact_request_body",
     "ImportContactRequestBodyPortalRole": ".import_contact_request_body_portal_role",
     "ImportContactResponseBody": ".import_contact_response_body",
@@ -568,6 +575,9 @@ _dynamic_imports: typing.Dict[str, str] = {
     "Message": ".message",
     "MessageAuthor": ".message_author",
     "MessageReaction": ".message_reaction",
+    "MessageReactionResponseBody": ".message_reaction_response_body",
+    "MessageWithFullBody": ".message_with_full_body",
+    "MicrosoftTeamsInfo": ".microsoft_teams_info",
     "Milestone": ".milestone",
     "MiniAccount": ".mini_account",
     "MiniContact": ".mini_contact",
@@ -854,6 +864,7 @@ __all__ = [
     "GetEmailSuppressionsResponseBody",
     "GetFeatureRequestResponseBody",
     "GetIssueFollowersResponseBody",
+    "GetIssueMessageResponseBody",
     "GetIssueMessagesResponseBody",
     "GetIssueResponseBody",
     "GetIssueStatusesResponseBody",
@@ -889,6 +900,7 @@ __all__ = [
     "GetUserRolesResponseBody",
     "GetUserStatusesResponseBody",
     "GetUsersResponseBody",
+    "GoogleChatInfo",
     "ImportContactRequestBody",
     "ImportContactRequestBodyPortalRole",
     "ImportContactResponseBody",
@@ -932,6 +944,9 @@ __all__ = [
     "Message",
     "MessageAuthor",
     "MessageReaction",
+    "MessageReactionResponseBody",
+    "MessageWithFullBody",
+    "MicrosoftTeamsInfo",
     "Milestone",
     "MiniAccount",
     "MiniContact",
