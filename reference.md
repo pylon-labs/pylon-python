@@ -499,6 +499,7 @@ Field | Allowed operators |
 `state` | `equals`, `in`, `not_in`, `does_not_contain` |
 `tags` | `equals`, `contains`, `does_not_contain`, `in`, `not_in` |
 `type` | `equals`, `in`, `not_in`, `does_not_contain` |
+`updated_at` | `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last` |
 
 ### Filter syntax and operators
 
@@ -514,6 +515,7 @@ Field | Values and behavior |
 `name` | `contains` is an alias for `string_contains`. |
 `account_id` | `id` is also accepted as a field name. |
 `tags` | A tag name or ID. |
+`updated_at` | The account record's stored update timestamp. |
 
 ### Custom fields
 
@@ -1559,6 +1561,249 @@ client.audit_logs.search()
 </dl>
 </details>
 
+## Broadcasts
+<details><summary><code>client.broadcasts.<a href="src/usepylon/broadcasts/client.py">create</a>(...) -> CreateBroadcastDraftResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Saves a one-off email or channel broadcast for a teammate to review and send in Pylon. This endpoint never schedules, sends, or posts previews. Recipient selection uses explicit contact or account IDs; filters and saved audiences are not supported.
+
+**Rate limit:** 30 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.broadcasts.create(
+    delivery_method="email",
+    idempotency_key="idempotency_key",
+    message_html="message_html",
+    name="name",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**delivery_method:** `CreateBroadcastDraftInputDeliveryMethod` — Delivery channel. Channel delivery uses connected Slack or Teams channels.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**idempotency_key:** `str` 
+
+Stable retry key scoped to the organization and authenticated caller, at most 128 bytes.
+Reuse the original details and key to return the existing broadcast without overwriting edits.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**message_html:** `str` — Finished message body as HTML.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `str` — Internal broadcast name.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**account_ids:** `typing.Optional[typing.List[str]]` — Required for channel delivery: 1–1000 account IDs. Omit for email.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contact_ids:** `typing.Optional[typing.List[str]]` — Required for email delivery: 1–1000 contact IDs. Omit for channel.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**left_out_accounts:** `typing.Optional[typing.List[BroadcastLeftOutAccount]]` — Optional accounts excluded from a channel audience, with reasons for the reviewer.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**owner_id:** `typing.Optional[str]` 
+
+Enabled teammate who owns the draft. Defaults to the authenticated teammate.
+Required for an API token that is not linked to a teammate.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**send_method:** `typing.Optional[CreateBroadcastDraftInputSendMethod]` 
+
+Campaign kind, independent of lifecycle state. Omission always means send_once.
+Only send_once is currently supported for creation. Creation always saves a draft.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sender_email_app_id:** `typing.Optional[str]` — Optional email support inbox. If omitted, select an inbox in the editor before sending.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**subject:** `typing.Optional[str]` — Required for email; omit for channel broadcasts.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.broadcasts.<a href="src/usepylon/broadcasts/client.py">get</a>(...) -> GetBroadcastResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns a broadcast summary in any lifecycle state. Recurring/series steps, branching, enrollment rules, and dynamic audience rules are not exposed. Explicit recipient IDs and the parent message are not a complete campaign definition. This endpoint never modifies or sends a broadcast.
+
+**Rate limit:** 300 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.broadcasts.get(
+    id="id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` — The broadcast ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## CallRecordings
 <details><summary><code>client.call_recordings.<a href="src/usepylon/call_recordings/client.py">create</a>(...) -> CreateCallRecordingResponseBody</code></summary>
 <dl>
@@ -2413,14 +2658,17 @@ Field | Allowed operators |
 `email` | `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain` |
 `name` | `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain` |
 `account_id` | `equals`, `in`, `not_in` |
+`updated_at` | `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last` |
 
 ### Filter syntax and operators
 
 See [Search filters](https://docs.usepylon.com/pylon-docs/developer/api/conventions#search-filters) for filter structure and operator definitions. The table above lists the operators supported by each field.
 
+Use `updated_at` to filter on the contact record's stored update timestamp. Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`.
+
 ### Custom fields
 
-Set `field` to the custom field's slug.
+Set `field` to the custom field's slug. A custom field with the slug `updated_at` takes precedence over the built-in field.
 
 **Rate limit:** 120 requests per minute
 </dd>
@@ -3114,7 +3362,7 @@ client.custom_fields.create(
 <dl>
 <dd>
 
-**select_options:** `typing.Optional[typing.List[CustomFieldDefinitionSelectOption]]` — The list options of the select custom field. This is only present for select and multiselect custom fields.
+**select_options:** `typing.Optional[typing.List[CustomFieldDefinitionSelectOption]]` — The list of options for the select or multiselect custom field. Option slugs may contain only letters, numbers, and underscores.
     
 </dd>
 </dl>
@@ -3122,7 +3370,7 @@ client.custom_fields.create(
 <dl>
 <dd>
 
-**slug:** `typing.Optional[str]` — The slug of the custom field.
+**slug:** `typing.Optional[str]` — The slug of the custom field. May contain only lowercase letters, numbers, and underscores. Derived from the label when omitted.
     
 </dd>
 </dl>
@@ -3280,7 +3528,7 @@ client.custom_fields.update(
 <dl>
 <dd>
 
-**add_select_options:** `typing.Optional[typing.List[CustomFieldDefinitionSelectOption]]` — Options to add without replacing existing options or changing existing labels and AI criteria. Cannot be combined with select_options.
+**add_select_options:** `typing.Optional[typing.List[CustomFieldDefinitionSelectOption]]` — Options to add without replacing existing options or changing existing labels and AI criteria. New slugs may contain only letters, numbers, and underscores. Cannot be combined with select_options.
     
 </dd>
 </dl>
@@ -3352,7 +3600,7 @@ client.custom_fields.update(
 <dl>
 <dd>
 
-**select_options:** `typing.Optional[typing.List[CustomFieldDefinitionSelectOption]]` — The complete list of options for a select or multiselect custom field. Options missing from the list are deleted and their stored values are cleared asynchronously. Prefer the dedicated select option endpoints, which can rename an option without losing stored values.
+**select_options:** `typing.Optional[typing.List[CustomFieldDefinitionSelectOption]]` — The complete list of options for a select or multiselect custom field. New slugs may contain only letters, numbers, and underscores. Options missing from the list are deleted and their stored values are cleared asynchronously. Prefer the dedicated select option endpoints, which can rename an option without losing stored values.
     
 </dd>
 </dl>
@@ -4422,7 +4670,7 @@ client.feature_requests.merge(
 <dl>
 <dd>
 
-Returns feature requests matching the given criteria. Supports semantic search, status filtering, and pagination.
+Returns feature requests matching the given criteria. Supports keyword search, status filtering, and pagination.
 
 **Rate limit:** 120 requests per minute
 </dd>
@@ -4487,7 +4735,7 @@ client.feature_requests.search()
 <dl>
 <dd>
 
-**query:** `typing.Optional[str]` — A search query string for semantic and keyword matching. Pagination covers the ranked search results when a query is provided. Omit the query to list all feature requests matching the filters.
+**query:** `typing.Optional[str]` — A search query string for keyword matching. Pagination covers the ranked search results when a query is provided. Omit the query to list all feature requests matching the filters.
     
 </dd>
 </dl>
@@ -12194,10 +12442,13 @@ Filterable fields and their allowed operators:
 Field | Allowed operators |
 --- | --- |
 `email` | `equals`, `in`, `not_in` |
+`updated_at` | `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last` |
 
 ### Filter syntax and operators
 
 See [Search filters](https://docs.usepylon.com/pylon-docs/developer/api/conventions#search-filters) for filter structure and operator definitions. The table above lists the operators supported by each field.
+
+Use `updated_at` to filter on the user record's stored update timestamp. Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`.
 
 **Rate limit:** 120 requests per minute
 </dd>
@@ -13654,7 +13905,7 @@ client.custom_fields.select_options.create(
 <dl>
 <dd>
 
-**slug:** `str` — The API slug stored as the option value.
+**slug:** `str` — The API slug stored as the option value. May contain only letters, numbers, and underscores.
     
 </dd>
 </dl>
@@ -13854,7 +14105,7 @@ client.custom_fields.select_options.update(
 <dl>
 <dd>
 
-**slug:** `typing.Optional[str]` — A replacement API slug. Existing object values and persisted filters are migrated to this slug.
+**slug:** `typing.Optional[str]` — A replacement API slug. New slugs may contain only letters, numbers, and underscores. Existing object values and persisted filters are migrated to this slug.
     
 </dd>
 </dl>
@@ -14304,7 +14555,91 @@ client.issues.messages.list(
 <dl>
 <dd>
 
-**public_only:** `typing.Optional[bool]` — Return only customer-visible messages, excluding internal notes and hidden messages. Clears BCC recipients, email-open tracking, Slack metadata, internal thread IDs, and the author's internal user email. Defaults to false. This does not enforce a portal visitor's ticket access or portal identity settings; callers must authorize their customers separately.
+**public_only:** `typing.Optional[bool]` — Return only customer-visible messages, excluding internal notes and hidden messages. Clears BCC recipients, email-open tracking, Slack, Microsoft Teams, and Google Chat metadata, internal thread IDs, and the author's internal user email. Defaults to false. This does not enforce a portal visitor's ticket access or portal identity settings; callers must authorize their customers separately.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.issues.messages.<a href="src/usepylon/issues/messages/client.py">get</a>(...) -> GetIssueMessageResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns a single message. When has_full_body is true, full_message_html contains the full original email, including quoted history and any answers typed inline inside it that message_html omits.
+
+**Rate limit:** 120 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.issues.messages.get(
+    issue_id="id",
+    message_id="message_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**issue_id:** `str` — The ID of the issue that the message belongs to.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**message_id:** `str` — The top-level Pylon message ID, from the `id` field returned by GET /issues/{id}/messages.
     
 </dd>
 </dl>
@@ -14955,6 +15290,197 @@ client.issues.voice_calls.list(
 <dd>
 
 **issue_id:** `str` — The ID of the issue to fetch voice calls for.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Issues Messages Reactions
+<details><summary><code>client.issues.messages.reactions.<a href="src/usepylon/issues/messages/reactions/client.py">create</a>(...) -> MessageReactionResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Adds an emoji reaction to a message as the API token's user. Works on internal notes and internal thread messages, and on messages from Slack, Discord, Telegram, Google Chat, and Microsoft Teams channels, where the reaction is also added in that channel.
+Adding a reaction the user has already added does nothing.
+Reactions on channel messages appear in the response's reactions once the channel confirms them, which can take a few seconds.
+Reacting to an internal note requires permission to send internal notes; reacting to any other message requires issue write access.
+
+**Rate limit:** 120 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.issues.messages.reactions.create(
+    issue_id="id",
+    message_id="message_id",
+    name="eyes",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**issue_id:** `str` — The ID or number of the issue that the message belongs to.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**message_id:** `str` — The ID of the message to react to.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `str` — The emoji name without colons, as Slack names it, such as "eyes" or "white_check_mark". Slack workspace custom emoji names are accepted too.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.issues.messages.reactions.<a href="src/usepylon/issues/messages/reactions/client.py">delete</a>(...) -> MessageReactionResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Removes the API token's user's emoji reaction from a message, and from its channel for channel messages. Removing a reaction the user hasn't added does nothing.
+Removing a reaction needs the same permissions as adding it.
+
+**Rate limit:** 120 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.issues.messages.reactions.delete(
+    issue_id="id",
+    message_id="message_id",
+    name="name",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**issue_id:** `str` — The ID or number of the issue that the message belongs to.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**message_id:** `str` — The ID of the message to remove the reaction from.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `str` — The emoji name without colons, such as "eyes".
     
 </dd>
 </dl>
