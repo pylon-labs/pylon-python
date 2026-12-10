@@ -1657,6 +1657,7 @@ class RawIssuesClient:
         issue_id: str,
         *,
         body_html: str,
+        attachment_urls: typing.Optional[typing.Sequence[str]] = OMIT,
         bcc_emails: typing.Optional[typing.Sequence[str]] = OMIT,
         cc_emails: typing.Optional[typing.Sequence[str]] = OMIT,
         to_emails: typing.Optional[typing.Sequence[str]] = OMIT,
@@ -1675,6 +1676,9 @@ class RawIssuesClient:
 
         body_html : str
             The draft body in HTML.
+
+        attachment_urls : typing.Optional[typing.Sequence[str]]
+            URLs of up to 50 files to attach to this draft reply. On update, this replaces the attachment list. Omit it or pass an empty list to clear the attachments.
 
         bcc_emails : typing.Optional[typing.Sequence[str]]
             The draft's BCC recipients. See to_emails.
@@ -1703,6 +1707,7 @@ class RawIssuesClient:
             f"issues/{encode_path_param(issue_id)}/draft-reply",
             method="POST",
             json={
+                "attachment_urls": attachment_urls,
                 "bcc_emails": bcc_emails,
                 "body_html": body_html,
                 "cc_emails": cc_emails,
@@ -4152,6 +4157,7 @@ class AsyncRawIssuesClient:
         issue_id: str,
         *,
         body_html: str,
+        attachment_urls: typing.Optional[typing.Sequence[str]] = OMIT,
         bcc_emails: typing.Optional[typing.Sequence[str]] = OMIT,
         cc_emails: typing.Optional[typing.Sequence[str]] = OMIT,
         to_emails: typing.Optional[typing.Sequence[str]] = OMIT,
@@ -4170,6 +4176,9 @@ class AsyncRawIssuesClient:
 
         body_html : str
             The draft body in HTML.
+
+        attachment_urls : typing.Optional[typing.Sequence[str]]
+            URLs of up to 50 files to attach to this draft reply. On update, this replaces the attachment list. Omit it or pass an empty list to clear the attachments.
 
         bcc_emails : typing.Optional[typing.Sequence[str]]
             The draft's BCC recipients. See to_emails.
@@ -4198,6 +4207,7 @@ class AsyncRawIssuesClient:
             f"issues/{encode_path_param(issue_id)}/draft-reply",
             method="POST",
             json={
+                "attachment_urls": attachment_urls,
                 "bcc_emails": bcc_emails,
                 "body_html": body_html,
                 "cc_emails": cc_emails,

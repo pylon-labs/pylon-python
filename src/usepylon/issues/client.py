@@ -43,6 +43,7 @@ from .types.update_issues_request_tags_apply_mode import UpdateIssuesRequestTags
 if typing.TYPE_CHECKING:
     from .followers.client import AsyncFollowersClient, FollowersClient
     from .messages.client import AsyncMessagesClient, MessagesClient
+    from .slas.client import AsyncSlasClient, SlasClient
     from .survey_responses.client import AsyncSurveyResponsesClient, SurveyResponsesClient
     from .threads.client import AsyncThreadsClient, ThreadsClient
     from .voice_calls.client import AsyncVoiceCallsClient, VoiceCallsClient
@@ -56,6 +57,7 @@ class IssuesClient:
         self._client_wrapper = client_wrapper
         self._followers: typing.Optional[FollowersClient] = None
         self._messages: typing.Optional[MessagesClient] = None
+        self._slas: typing.Optional[SlasClient] = None
         self._survey_responses: typing.Optional[SurveyResponsesClient] = None
         self._threads: typing.Optional[ThreadsClient] = None
         self._voice_calls: typing.Optional[VoiceCallsClient] = None
@@ -891,6 +893,7 @@ class IssuesClient:
         issue_id: str,
         *,
         body_html: str,
+        attachment_urls: typing.Optional[typing.Sequence[str]] = OMIT,
         bcc_emails: typing.Optional[typing.Sequence[str]] = OMIT,
         cc_emails: typing.Optional[typing.Sequence[str]] = OMIT,
         to_emails: typing.Optional[typing.Sequence[str]] = OMIT,
@@ -909,6 +912,9 @@ class IssuesClient:
 
         body_html : str
             The draft body in HTML.
+
+        attachment_urls : typing.Optional[typing.Sequence[str]]
+            URLs of up to 50 files to attach to this draft reply. On update, this replaces the attachment list. Omit it or pass an empty list to clear the attachments.
 
         bcc_emails : typing.Optional[typing.Sequence[str]]
             The draft's BCC recipients. See to_emails.
@@ -945,6 +951,7 @@ class IssuesClient:
         _response = self._raw_client.create_draft_reply(
             issue_id,
             body_html=body_html,
+            attachment_urls=attachment_urls,
             bcc_emails=bcc_emails,
             cc_emails=cc_emails,
             to_emails=to_emails,
@@ -1293,6 +1300,14 @@ class IssuesClient:
         return self._messages
 
     @property
+    def slas(self):
+        if self._slas is None:
+            from .slas.client import SlasClient  # noqa: E402
+
+            self._slas = SlasClient(client_wrapper=self._client_wrapper)
+        return self._slas
+
+    @property
     def survey_responses(self):
         if self._survey_responses is None:
             from .survey_responses.client import SurveyResponsesClient  # noqa: E402
@@ -1323,6 +1338,7 @@ class AsyncIssuesClient:
         self._client_wrapper = client_wrapper
         self._followers: typing.Optional[AsyncFollowersClient] = None
         self._messages: typing.Optional[AsyncMessagesClient] = None
+        self._slas: typing.Optional[AsyncSlasClient] = None
         self._survey_responses: typing.Optional[AsyncSurveyResponsesClient] = None
         self._threads: typing.Optional[AsyncThreadsClient] = None
         self._voice_calls: typing.Optional[AsyncVoiceCallsClient] = None
@@ -2241,6 +2257,7 @@ class AsyncIssuesClient:
         issue_id: str,
         *,
         body_html: str,
+        attachment_urls: typing.Optional[typing.Sequence[str]] = OMIT,
         bcc_emails: typing.Optional[typing.Sequence[str]] = OMIT,
         cc_emails: typing.Optional[typing.Sequence[str]] = OMIT,
         to_emails: typing.Optional[typing.Sequence[str]] = OMIT,
@@ -2259,6 +2276,9 @@ class AsyncIssuesClient:
 
         body_html : str
             The draft body in HTML.
+
+        attachment_urls : typing.Optional[typing.Sequence[str]]
+            URLs of up to 50 files to attach to this draft reply. On update, this replaces the attachment list. Omit it or pass an empty list to clear the attachments.
 
         bcc_emails : typing.Optional[typing.Sequence[str]]
             The draft's BCC recipients. See to_emails.
@@ -2303,6 +2323,7 @@ class AsyncIssuesClient:
         _response = await self._raw_client.create_draft_reply(
             issue_id,
             body_html=body_html,
+            attachment_urls=attachment_urls,
             bcc_emails=bcc_emails,
             cc_emails=cc_emails,
             to_emails=to_emails,
@@ -2688,6 +2709,14 @@ class AsyncIssuesClient:
 
             self._messages = AsyncMessagesClient(client_wrapper=self._client_wrapper)
         return self._messages
+
+    @property
+    def slas(self):
+        if self._slas is None:
+            from .slas.client import AsyncSlasClient  # noqa: E402
+
+            self._slas = AsyncSlasClient(client_wrapper=self._client_wrapper)
+        return self._slas
 
     @property
     def survey_responses(self):

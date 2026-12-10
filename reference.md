@@ -6858,6 +6858,14 @@ client.issues.create_draft_reply(
 <dl>
 <dd>
 
+**attachment_urls:** `typing.Optional[typing.List[str]]` — URLs of up to 50 files to attach to this draft reply. On update, this replaces the attachment list. Omit it or pass an empty list to clear the attachments.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **bcc_emails:** `typing.Optional[typing.List[str]]` — The draft's BCC recipients. See to_emails.
     
 </dd>
@@ -9234,6 +9242,97 @@ client.projects.update(
 <dd>
 
 **start_date:** `typing.Optional[str]` — Start date for this project, in RFC 3339 format. Set to an empty string to clear it.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Slas
+<details><summary><code>client.slas.<a href="src/usepylon/slas/client.py">list</a>(...) -> GetSlasResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get SLAs changed since a time
+Returns SLAs in the order they last changed, oldest first, including deleted SLAs.
+
+**Rate limit:** 300 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.slas.list()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**updated_after:** `typing.Optional[datetime.datetime]` — Return SLAs whose updated_at is at or after this RFC3339 time. Required unless cursor is set, in which case it is ignored.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cursor:** `typing.Optional[str]` — The cursor from the previous page's pagination.cursor.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — The number of SLAs to fetch. Defaults to 100. Must be between 1 and 1000.
     
 </dd>
 </dl>
@@ -14939,6 +15038,83 @@ client.issues.messages.redact(
 </dl>
 </details>
 
+## Issues Slas
+<details><summary><code>client.issues.slas.<a href="src/usepylon/issues/slas/client.py">list</a>(...) -> GetIssueSlasResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get an issue's SLAs
+Returns the issue's current SLAs, newest first. Deleted SLAs are left out.
+
+**Rate limit:** 300 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.issues.slas.list(
+    issue_id="id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**issue_id:** `str` — The ID or number of the issue.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Issues SurveyResponses
 <details><summary><code>client.issues.survey_responses.<a href="src/usepylon/issues/survey_responses/client.py">list</a>(...) -> GetIssueSurveyResponsesResponseBody</code></summary>
 <dl>
@@ -17249,6 +17425,106 @@ client.knowledge_bases.themes.publish(
 </dl>
 </details>
 
+## Qa Scores
+<details><summary><code>client.qa.scores.<a href="src/usepylon/qa/scores/client.py">list</a>(...) -> GetQaScoresResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns one row per submitted metric grade, ordered by grade ID. Available when Human QA is enabled.
+Requires an API token with issue read access and either Quality Assurance read or workspace admin permissions. Each row is subject to the token's issue access.
+A page can have fewer than limit grades, including zero. Continue while pagination is present.
+
+**Rate limit:** 30 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.qa.scores.list()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**cursor:** `typing.Optional[str]` — The opaque cursor from the previous page. Use the same API identity and time filters across pages.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — The maximum number of grades to return, from 1 to 200. Omit or set to 0 to use the default of 100.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**start_time:** `typing.Optional[datetime.datetime]` — Filter on the review's submission time at or after this timestamp. Use RFC3339.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**end_time:** `typing.Optional[datetime.datetime]` — Filter on the review's submission time before this timestamp. Use RFC3339.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Surveys Responses
 <details><summary><code>client.surveys.responses.<a href="src/usepylon/surveys/responses/client.py">list</a>(...) -> GetSurveyResponsesResponseBody</code></summary>
 <dl>
@@ -17263,6 +17539,7 @@ client.knowledge_bases.themes.publish(
 <dd>
 
 Returns paginated survey responses visible to the caller, optionally filtered by time range, account, or contact.
+Responses to surveys on issues the caller cannot read are omitted, so a page can hold fewer than limit responses, even none. Keep requesting with pagination.cursor while has_next_page is true.
 
 **Rate limit:** 300 requests per minute
 </dd>
