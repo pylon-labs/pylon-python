@@ -3,5 +3,6 @@
 import typing
 
 DestinationMetadataDestination = typing.Union[
-    typing.Literal["slack", "email", "in_app_chat", "customer_portal", "internal", "sms", "whatsapp"], typing.Any
+    typing.Literal["slack", "email", "in_app_chat", "customer_portal", "internal", "sms", "whatsapp", "telegram"],
+    typing.Any,
 ]

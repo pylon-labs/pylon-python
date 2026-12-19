@@ -58,6 +58,8 @@ if typing.TYPE_CHECKING:
     from .create_issue_ai_response_response_body import CreateIssueAiResponseResponseBody
     from .create_issue_draft_reply_response_body import CreateIssueDraftReplyResponseBody
     from .create_issue_draft_reply_response_data import CreateIssueDraftReplyResponseData
+    from .create_issue_draft_response_body import CreateIssueDraftResponseBody
+    from .create_issue_draft_response_data import CreateIssueDraftResponseData
     from .create_issue_group_response_body import CreateIssueGroupResponseBody
     from .create_issue_note_email_info import CreateIssueNoteEmailInfo
     from .create_issue_note_response_body import CreateIssueNoteResponseBody
@@ -76,6 +78,7 @@ if typing.TYPE_CHECKING:
     from .create_task_response_body import CreateTaskResponseBody
     from .create_team_response_body import CreateTeamResponseBody
     from .create_training_data_response_body import CreateTrainingDataResponseBody
+    from .create_webhook_endpoint_response_body import CreateWebhookEndpointResponseBody
     from .crm_details import CrmDetails
     from .crm_settings import CrmSettings
     from .csat_response import CsatResponse
@@ -111,6 +114,7 @@ if typing.TYPE_CHECKING:
     from .delete_task_response_body import DeleteTaskResponseBody
     from .delete_team_response_body import DeleteTeamResponseBody
     from .delete_training_data_documents_response_body import DeleteTrainingDataDocumentsResponseBody
+    from .delete_webhook_endpoint_response_body import DeleteWebhookEndpointResponseBody
     from .destination_metadata import DestinationMetadata
     from .destination_metadata_destination import DestinationMetadataDestination
     from .email_activity import EmailActivity
@@ -118,6 +122,8 @@ if typing.TYPE_CHECKING:
     from .email_event import EmailEvent
     from .email_message_info import EmailMessageInfo
     from .email_suppression import EmailSuppression
+    from .erase_contacts_match import EraseContactsMatch
+    from .erase_contacts_response_body import EraseContactsResponseBody
     from .error_api_response_body import ErrorApiResponseBody
     from .external_id import ExternalId
     from .external_incident import ExternalIncident
@@ -173,6 +179,7 @@ if typing.TYPE_CHECKING:
     from .get_me_response_body import GetMeResponseBody
     from .get_milestone_response_body import GetMilestoneResponseBody
     from .get_project_response_body import GetProjectResponseBody
+    from .get_qa_grades_response_body import GetQaGradesResponseBody
     from .get_qa_scores_response_body import GetQaScoresResponseBody
     from .get_route_redirects_response_body import GetRouteRedirectsResponseBody
     from .get_slas_response_body import GetSlasResponseBody
@@ -194,6 +201,7 @@ if typing.TYPE_CHECKING:
     from .get_user_roles_response_body import GetUserRolesResponseBody
     from .get_user_statuses_response_body import GetUserStatusesResponseBody
     from .get_users_response_body import GetUsersResponseBody
+    from .get_webhook_endpoints_response_body import GetWebhookEndpointsResponseBody
     from .google_chat_info import GoogleChatInfo
     from .import_contact_request_body import ImportContactRequestBody
     from .import_contact_request_body_portal_role import ImportContactRequestBodyPortalRole
@@ -252,10 +260,14 @@ if typing.TYPE_CHECKING:
     from .mini_team import MiniTeam
     from .mini_user import MiniUser
     from .mirror_channel import MirrorChannel
+    from .mutate_broadcast_response_body import MutateBroadcastResponseBody
     from .number_metadata import NumberMetadata
     from .pagination import Pagination
     from .project import Project
+    from .publish_article_translations_data import PublishArticleTranslationsData
+    from .publish_article_translations_response_body import PublishArticleTranslationsResponseBody
     from .publish_knowledge_base_theme_response_body import PublishKnowledgeBaseThemeResponseBody
+    from .qa_grade import QaGrade
     from .qa_score import QaScore
     from .redact_message_response_body import RedactMessageResponseBody
     from .request_article_review_data import RequestArticleReviewData
@@ -360,6 +372,9 @@ if typing.TYPE_CHECKING:
     from .voice_call_participant import VoiceCallParticipant
     from .voice_call_recording import VoiceCallRecording
     from .voice_call_transcript_segment import VoiceCallTranscriptSegment
+    from .webhook_endpoint import WebhookEndpoint
+    from .webhook_endpoint_header import WebhookEndpointHeader
+    from .webhook_endpoint_response_body import WebhookEndpointResponseBody
 _dynamic_imports: typing.Dict[str, str] = {
     "Account": ".account",
     "AccountFile": ".account_file",
@@ -413,6 +428,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CreateIssueAiResponseResponseBody": ".create_issue_ai_response_response_body",
     "CreateIssueDraftReplyResponseBody": ".create_issue_draft_reply_response_body",
     "CreateIssueDraftReplyResponseData": ".create_issue_draft_reply_response_data",
+    "CreateIssueDraftResponseBody": ".create_issue_draft_response_body",
+    "CreateIssueDraftResponseData": ".create_issue_draft_response_data",
     "CreateIssueGroupResponseBody": ".create_issue_group_response_body",
     "CreateIssueNoteEmailInfo": ".create_issue_note_email_info",
     "CreateIssueNoteResponseBody": ".create_issue_note_response_body",
@@ -431,6 +448,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CreateTaskResponseBody": ".create_task_response_body",
     "CreateTeamResponseBody": ".create_team_response_body",
     "CreateTrainingDataResponseBody": ".create_training_data_response_body",
+    "CreateWebhookEndpointResponseBody": ".create_webhook_endpoint_response_body",
     "CrmDetails": ".crm_details",
     "CrmSettings": ".crm_settings",
     "CsatResponse": ".csat_response",
@@ -466,6 +484,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "DeleteTaskResponseBody": ".delete_task_response_body",
     "DeleteTeamResponseBody": ".delete_team_response_body",
     "DeleteTrainingDataDocumentsResponseBody": ".delete_training_data_documents_response_body",
+    "DeleteWebhookEndpointResponseBody": ".delete_webhook_endpoint_response_body",
     "DestinationMetadata": ".destination_metadata",
     "DestinationMetadataDestination": ".destination_metadata_destination",
     "EmailActivity": ".email_activity",
@@ -473,6 +492,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "EmailEvent": ".email_event",
     "EmailMessageInfo": ".email_message_info",
     "EmailSuppression": ".email_suppression",
+    "EraseContactsMatch": ".erase_contacts_match",
+    "EraseContactsResponseBody": ".erase_contacts_response_body",
     "ErrorApiResponseBody": ".error_api_response_body",
     "ExternalId": ".external_id",
     "ExternalIncident": ".external_incident",
@@ -528,6 +549,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "GetMeResponseBody": ".get_me_response_body",
     "GetMilestoneResponseBody": ".get_milestone_response_body",
     "GetProjectResponseBody": ".get_project_response_body",
+    "GetQaGradesResponseBody": ".get_qa_grades_response_body",
     "GetQaScoresResponseBody": ".get_qa_scores_response_body",
     "GetRouteRedirectsResponseBody": ".get_route_redirects_response_body",
     "GetSlasResponseBody": ".get_slas_response_body",
@@ -549,6 +571,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "GetUserRolesResponseBody": ".get_user_roles_response_body",
     "GetUserStatusesResponseBody": ".get_user_statuses_response_body",
     "GetUsersResponseBody": ".get_users_response_body",
+    "GetWebhookEndpointsResponseBody": ".get_webhook_endpoints_response_body",
     "GoogleChatInfo": ".google_chat_info",
     "ImportContactRequestBody": ".import_contact_request_body",
     "ImportContactRequestBodyPortalRole": ".import_contact_request_body_portal_role",
@@ -607,10 +630,14 @@ _dynamic_imports: typing.Dict[str, str] = {
     "MiniTeam": ".mini_team",
     "MiniUser": ".mini_user",
     "MirrorChannel": ".mirror_channel",
+    "MutateBroadcastResponseBody": ".mutate_broadcast_response_body",
     "NumberMetadata": ".number_metadata",
     "Pagination": ".pagination",
     "Project": ".project",
+    "PublishArticleTranslationsData": ".publish_article_translations_data",
+    "PublishArticleTranslationsResponseBody": ".publish_article_translations_response_body",
     "PublishKnowledgeBaseThemeResponseBody": ".publish_knowledge_base_theme_response_body",
+    "QaGrade": ".qa_grade",
     "QaScore": ".qa_score",
     "RedactMessageResponseBody": ".redact_message_response_body",
     "RequestArticleReviewData": ".request_article_review_data",
@@ -715,6 +742,9 @@ _dynamic_imports: typing.Dict[str, str] = {
     "VoiceCallParticipant": ".voice_call_participant",
     "VoiceCallRecording": ".voice_call_recording",
     "VoiceCallTranscriptSegment": ".voice_call_transcript_segment",
+    "WebhookEndpoint": ".webhook_endpoint",
+    "WebhookEndpointHeader": ".webhook_endpoint_header",
+    "WebhookEndpointResponseBody": ".webhook_endpoint_response_body",
 }
 
 
@@ -792,6 +822,8 @@ __all__ = [
     "CreateIssueAiResponseResponseBody",
     "CreateIssueDraftReplyResponseBody",
     "CreateIssueDraftReplyResponseData",
+    "CreateIssueDraftResponseBody",
+    "CreateIssueDraftResponseData",
     "CreateIssueGroupResponseBody",
     "CreateIssueNoteEmailInfo",
     "CreateIssueNoteResponseBody",
@@ -810,6 +842,7 @@ __all__ = [
     "CreateTaskResponseBody",
     "CreateTeamResponseBody",
     "CreateTrainingDataResponseBody",
+    "CreateWebhookEndpointResponseBody",
     "CrmDetails",
     "CrmSettings",
     "CsatResponse",
@@ -845,6 +878,7 @@ __all__ = [
     "DeleteTaskResponseBody",
     "DeleteTeamResponseBody",
     "DeleteTrainingDataDocumentsResponseBody",
+    "DeleteWebhookEndpointResponseBody",
     "DestinationMetadata",
     "DestinationMetadataDestination",
     "EmailActivity",
@@ -852,6 +886,8 @@ __all__ = [
     "EmailEvent",
     "EmailMessageInfo",
     "EmailSuppression",
+    "EraseContactsMatch",
+    "EraseContactsResponseBody",
     "ErrorApiResponseBody",
     "ExternalId",
     "ExternalIncident",
@@ -907,6 +943,7 @@ __all__ = [
     "GetMeResponseBody",
     "GetMilestoneResponseBody",
     "GetProjectResponseBody",
+    "GetQaGradesResponseBody",
     "GetQaScoresResponseBody",
     "GetRouteRedirectsResponseBody",
     "GetSlasResponseBody",
@@ -928,6 +965,7 @@ __all__ = [
     "GetUserRolesResponseBody",
     "GetUserStatusesResponseBody",
     "GetUsersResponseBody",
+    "GetWebhookEndpointsResponseBody",
     "GoogleChatInfo",
     "ImportContactRequestBody",
     "ImportContactRequestBodyPortalRole",
@@ -986,10 +1024,14 @@ __all__ = [
     "MiniTeam",
     "MiniUser",
     "MirrorChannel",
+    "MutateBroadcastResponseBody",
     "NumberMetadata",
     "Pagination",
     "Project",
+    "PublishArticleTranslationsData",
+    "PublishArticleTranslationsResponseBody",
     "PublishKnowledgeBaseThemeResponseBody",
+    "QaGrade",
     "QaScore",
     "RedactMessageResponseBody",
     "RequestArticleReviewData",
@@ -1094,4 +1136,7 @@ __all__ = [
     "VoiceCallParticipant",
     "VoiceCallRecording",
     "VoiceCallTranscriptSegment",
+    "WebhookEndpoint",
+    "WebhookEndpointHeader",
+    "WebhookEndpointResponseBody",
 ]
