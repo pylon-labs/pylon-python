@@ -74,7 +74,7 @@ class RawIssuesClient:
         """
         Returns a paginated list of issues created within a required time range (max 365 days). Results are sorted by created_at, newest first. To filter on updated_at or other timestamps, use POST /issues/search.
 
-        **Rate limit:** 30 requests per minute
+        **Rate limit:** 45 requests per minute
 
         Parameters
         ----------
@@ -222,6 +222,7 @@ class RawIssuesClient:
         custom_issue_source_id: typing.Optional[str] = OMIT,
         customer_portal_visible: typing.Optional[bool] = OMIT,
         destination_metadata: typing.Optional[DestinationMetadata] = OMIT,
+        draft: typing.Optional[bool] = OMIT,
         priority: typing.Optional[CreateIssueRequestPriority] = OMIT,
         requester_avatar_url: typing.Optional[str] = OMIT,
         requester_email: typing.Optional[str] = OMIT,
@@ -236,6 +237,8 @@ class RawIssuesClient:
     ) -> HttpResponse[CreateIssueResponseBody]:
         """
         Creates a new issue and its first message. Requires either an account_id or requester information.
+
+        With draft=true, saves a new Slack draft in the owner's Drafts list and returns HTTP 201 with the draft ID and edit link. Only submitting the draft in Create Issue creates the issue and posts to Slack. Each call saves a separate draft. For replies on existing issues use POST /issues/{id}/draft-reply.
 
         Requester fields identify the customer, user_id or contact_id identifies the first-message author, and destination_metadata controls delivery. These choices are independent. If destination_metadata is omitted, the first message is an internal note and no customer is contacted. See the request-field descriptions and examples for destination-specific requirements.
 
@@ -278,6 +281,9 @@ class RawIssuesClient:
 
         destination_metadata : typing.Optional[DestinationMetadata]
 
+        draft : typing.Optional[bool]
+            Currently supported for Slack only. Set to true to save a private new-issue draft without creating an issue or sending a message. Requires account_id, destination_metadata.destination="slack" and an explicit slack_channel_id. Only existing requesters and tags are supported. Omit type, created_at and customer author fields. Defaults to false.
+
         priority : typing.Optional[CreateIssueRequestPriority]
             The priority of the issue. Can be one of: urgent, high, medium, or low.
 
@@ -306,7 +312,7 @@ class RawIssuesClient:
             Set to "ticket" to create the issue as a ticket. Issues with destination "slack" are otherwise created as conversations so that new top-level channel messages can be grouped into them; all other issues are created as tickets.
 
         user_id : typing.Optional[str]
-            The internal Pylon user to attribute the first message to. This does not assign the user as the requester. Only one of user_id or contact_id can be provided. If neither is set, the API token's user is used. A token that acts as a non-admin teammate may only use that teammate's own ID.
+            For drafts, the owner must be an active human teammate with issue write access on the account. Defaults to the token's human user. Service and unlinked tokens must specify user_id. For immediate creation, the internal Pylon user to attribute the first message to. This does not assign the user as the requester. Only one of user_id or contact_id can be provided. If neither is set, the API token's user is used. A token that acts as a non-admin teammate may only use that teammate's own ID.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -338,6 +344,7 @@ class RawIssuesClient:
                 "destination_metadata": convert_and_respect_annotation_metadata(
                     object_=destination_metadata, annotation=DestinationMetadata, direction="write"
                 ),
+                "draft": draft,
                 "priority": priority,
                 "requester_avatar_url": requester_avatar_url,
                 "requester_email": requester_email,
@@ -1138,7 +1145,7 @@ class RawIssuesClient:
         """
         Returns a single issue by ID or issue number.
 
-        **Rate limit:** 300 requests per minute
+        **Rate limit:** 600 requests per minute
 
         Parameters
         ----------
@@ -1354,7 +1361,7 @@ class RawIssuesClient:
         """
         Updates an existing issue. Only provided fields are modified.
 
-        **Rate limit:** 120 requests per minute
+        **Rate limit:** 180 requests per minute
 
         Parameters
         ----------
@@ -2272,6 +2279,7 @@ class RawIssuesClient:
         attachment_urls: typing.Optional[typing.Sequence[str]] = OMIT,
         contact_id: typing.Optional[str] = OMIT,
         custom_source: typing.Optional[CustomSourceInfo] = OMIT,
+        disallow_state_transition: typing.Optional[bool] = OMIT,
         email_info: typing.Optional[CreateIssueReplyEmailInfo] = OMIT,
         user_id: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
@@ -2304,6 +2312,9 @@ class RawIssuesClient:
 
         custom_source : typing.Optional[CustomSourceInfo]
 
+        disallow_state_transition : typing.Optional[bool]
+            Set to true to send this reply without automatically changing the issue's status. Triggers can still change the status. Defaults to false.
+
         email_info : typing.Optional[CreateIssueReplyEmailInfo]
 
         user_id : typing.Optional[str]
@@ -2330,6 +2341,7 @@ class RawIssuesClient:
                 "custom_source": convert_and_respect_annotation_metadata(
                     object_=custom_source, annotation=CustomSourceInfo, direction="write"
                 ),
+                "disallow_state_transition": disallow_state_transition,
                 "email_info": convert_and_respect_annotation_metadata(
                     object_=email_info, annotation=CreateIssueReplyEmailInfo, direction="write"
                 ),
@@ -2433,7 +2445,7 @@ class RawIssuesClient:
         """
         Snoozes an issue until the specified date and time.
 
-        **Rate limit:** 120 requests per minute
+        **Rate limit:** 180 requests per minute
 
         Parameters
         ----------
@@ -2568,7 +2580,7 @@ class AsyncRawIssuesClient:
         """
         Returns a paginated list of issues created within a required time range (max 365 days). Results are sorted by created_at, newest first. To filter on updated_at or other timestamps, use POST /issues/search.
 
-        **Rate limit:** 30 requests per minute
+        **Rate limit:** 45 requests per minute
 
         Parameters
         ----------
@@ -2719,6 +2731,7 @@ class AsyncRawIssuesClient:
         custom_issue_source_id: typing.Optional[str] = OMIT,
         customer_portal_visible: typing.Optional[bool] = OMIT,
         destination_metadata: typing.Optional[DestinationMetadata] = OMIT,
+        draft: typing.Optional[bool] = OMIT,
         priority: typing.Optional[CreateIssueRequestPriority] = OMIT,
         requester_avatar_url: typing.Optional[str] = OMIT,
         requester_email: typing.Optional[str] = OMIT,
@@ -2733,6 +2746,8 @@ class AsyncRawIssuesClient:
     ) -> AsyncHttpResponse[CreateIssueResponseBody]:
         """
         Creates a new issue and its first message. Requires either an account_id or requester information.
+
+        With draft=true, saves a new Slack draft in the owner's Drafts list and returns HTTP 201 with the draft ID and edit link. Only submitting the draft in Create Issue creates the issue and posts to Slack. Each call saves a separate draft. For replies on existing issues use POST /issues/{id}/draft-reply.
 
         Requester fields identify the customer, user_id or contact_id identifies the first-message author, and destination_metadata controls delivery. These choices are independent. If destination_metadata is omitted, the first message is an internal note and no customer is contacted. See the request-field descriptions and examples for destination-specific requirements.
 
@@ -2775,6 +2790,9 @@ class AsyncRawIssuesClient:
 
         destination_metadata : typing.Optional[DestinationMetadata]
 
+        draft : typing.Optional[bool]
+            Currently supported for Slack only. Set to true to save a private new-issue draft without creating an issue or sending a message. Requires account_id, destination_metadata.destination="slack" and an explicit slack_channel_id. Only existing requesters and tags are supported. Omit type, created_at and customer author fields. Defaults to false.
+
         priority : typing.Optional[CreateIssueRequestPriority]
             The priority of the issue. Can be one of: urgent, high, medium, or low.
 
@@ -2803,7 +2821,7 @@ class AsyncRawIssuesClient:
             Set to "ticket" to create the issue as a ticket. Issues with destination "slack" are otherwise created as conversations so that new top-level channel messages can be grouped into them; all other issues are created as tickets.
 
         user_id : typing.Optional[str]
-            The internal Pylon user to attribute the first message to. This does not assign the user as the requester. Only one of user_id or contact_id can be provided. If neither is set, the API token's user is used. A token that acts as a non-admin teammate may only use that teammate's own ID.
+            For drafts, the owner must be an active human teammate with issue write access on the account. Defaults to the token's human user. Service and unlinked tokens must specify user_id. For immediate creation, the internal Pylon user to attribute the first message to. This does not assign the user as the requester. Only one of user_id or contact_id can be provided. If neither is set, the API token's user is used. A token that acts as a non-admin teammate may only use that teammate's own ID.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -2835,6 +2853,7 @@ class AsyncRawIssuesClient:
                 "destination_metadata": convert_and_respect_annotation_metadata(
                     object_=destination_metadata, annotation=DestinationMetadata, direction="write"
                 ),
+                "draft": draft,
                 "priority": priority,
                 "requester_avatar_url": requester_avatar_url,
                 "requester_email": requester_email,
@@ -3638,7 +3657,7 @@ class AsyncRawIssuesClient:
         """
         Returns a single issue by ID or issue number.
 
-        **Rate limit:** 300 requests per minute
+        **Rate limit:** 600 requests per minute
 
         Parameters
         ----------
@@ -3854,7 +3873,7 @@ class AsyncRawIssuesClient:
         """
         Updates an existing issue. Only provided fields are modified.
 
-        **Rate limit:** 120 requests per minute
+        **Rate limit:** 180 requests per minute
 
         Parameters
         ----------
@@ -4772,6 +4791,7 @@ class AsyncRawIssuesClient:
         attachment_urls: typing.Optional[typing.Sequence[str]] = OMIT,
         contact_id: typing.Optional[str] = OMIT,
         custom_source: typing.Optional[CustomSourceInfo] = OMIT,
+        disallow_state_transition: typing.Optional[bool] = OMIT,
         email_info: typing.Optional[CreateIssueReplyEmailInfo] = OMIT,
         user_id: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
@@ -4804,6 +4824,9 @@ class AsyncRawIssuesClient:
 
         custom_source : typing.Optional[CustomSourceInfo]
 
+        disallow_state_transition : typing.Optional[bool]
+            Set to true to send this reply without automatically changing the issue's status. Triggers can still change the status. Defaults to false.
+
         email_info : typing.Optional[CreateIssueReplyEmailInfo]
 
         user_id : typing.Optional[str]
@@ -4830,6 +4853,7 @@ class AsyncRawIssuesClient:
                 "custom_source": convert_and_respect_annotation_metadata(
                     object_=custom_source, annotation=CustomSourceInfo, direction="write"
                 ),
+                "disallow_state_transition": disallow_state_transition,
                 "email_info": convert_and_respect_annotation_metadata(
                     object_=email_info, annotation=CreateIssueReplyEmailInfo, direction="write"
                 ),
@@ -4933,7 +4957,7 @@ class AsyncRawIssuesClient:
         """
         Snoozes an issue until the specified date and time.
 
-        **Rate limit:** 120 requests per minute
+        **Rate limit:** 180 requests per minute
 
         Parameters
         ----------

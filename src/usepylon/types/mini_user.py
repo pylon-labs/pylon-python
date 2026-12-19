@@ -17,6 +17,11 @@ class MiniUser(UniversalBaseModel):
     The ID of the user.
     """
 
+    name: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    The display name of the user.
+    """
+
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
     else:
