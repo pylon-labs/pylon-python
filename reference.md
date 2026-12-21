@@ -14,7 +14,7 @@
 
 Returns a paginated list of accounts for the organization.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -528,7 +528,7 @@ Set `field` to the custom field's slug. If a custom field has the same slug as a
 - `external_ids`
 - `owner_id`
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -633,7 +633,7 @@ client.accounts.search()
 
 Returns a single account by ID or external ID.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -706,7 +706,7 @@ client.accounts.get(
 <dl>
 <dd>
 
-Permanently deletes an account by ID or external ID.
+Permanently deletes an account by ID or external ID. With `erase`, the account's personal data is erased in the background before the account is deleted.
 
 **Rate limit:** 30 requests per minute
 </dd>
@@ -757,6 +757,17 @@ client.accounts.delete(
 <dl>
 <dd>
 
+**erase:** `typing.Optional[bool]` 
+
+Erase the account's personal data, including its contacts and every issue on the account, before deleting it. Only available to admins.
+The erasure runs in the background: the response is 202 with the ID of the job that performs it. Erasure can't be undone.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -783,7 +794,7 @@ client.accounts.delete(
 
 Updates an existing account by ID or external ID. Only provided fields are modified.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 450 requests per minute
 </dd>
 </dl>
 </dd>
@@ -962,7 +973,7 @@ client.accounts.update(
 
 Returns the files uploaded to an account, newest first, by account ID or external ID.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -1130,7 +1141,7 @@ client.accounts.upload_file(
 
 Returns all custom activity type definitions for the organization.
 
-**Rate limit:** 30 requests per minute
+**Rate limit:** 60 requests per minute
 </dd>
 </dl>
 </dd>
@@ -1196,7 +1207,7 @@ client.activity_types.list()
 
 Returns a paginated list of knowledge base article feedback for the organization.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -1293,6 +1304,8 @@ client.article_feedback.list()
 <dd>
 
 Uploads a file as an attachment. Send either `file` or `file_url` (`file` takes precedence if both are sent); one file per request. Executable and script files are rejected. The returned `url` is a signed link; pass it in `attachment_urls` when creating issues or messages. Files up to 100 MB (104,857,600 bytes) are supported. Larger files may be rejected and should be shared using an externally hosted link. This applies to direct uploads and files fetched through file_url. Downstream delivery channels may impose smaller limits.
+
+API tokens limited to selected actions need `write:issue` or `write:knowledge_base` to upload. Uploading does not attach the file to anything; the request that uses the URL, such as creating an issue, a message or an article, checks its own permissions.
 
 **Rate limit:** 30 requests per minute
 </dd>
@@ -1743,7 +1756,7 @@ Only send_once is currently supported for creation. Creation always saves a draf
 
 Returns a broadcast summary in any lifecycle state. Recurring/series steps, branching, enrollment rules, and dynamic audience rules are not exposed. Explicit recipient IDs and the parent message are not a complete campaign definition. This endpoint never modifies or sends a broadcast.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -1785,6 +1798,246 @@ client.broadcasts.get(
 <dd>
 
 **id:** `str` — The broadcast ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.broadcasts.<a href="src/usepylon/broadcasts/client.py">update</a>(...) -> MutateBroadcastResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Partially updates a draft or scheduled send-once email or Slack/Teams broadcast. Omitted fields preserve their saved values; recipient arrays replace the selection. Set scheduled_for to a future timestamp to schedule/reschedule, or null to cancel. Updates are atomic and never send immediately. Recurring, series, Telegram, imported/filter audiences, attachments, and advanced sender settings are not supported. Delivery already in progress cannot be edited. A stale expected_revision returns 409 without changes. After a timeout, read GetBroadcast to check the saved state before deciding whether another update is needed.
+
+**Rate limit:** 30 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.broadcasts.update(
+    id="id",
+    expected_revision="expected_revision",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` — Broadcast ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**expected_revision:** `str` — Revision from the latest read. Stale revisions return 409 without making changes.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**account_ids:** `typing.Optional[typing.List[str]]` — Replace channel recipients with these account IDs. Never appends.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contact_ids:** `typing.Optional[typing.List[str]]` — Replace email recipients with these contact IDs. Never appends.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**left_out_accounts:** `typing.Optional[typing.List[BroadcastLeftOutAccount]]` — Replace channel audience exclusions. An empty array clears them.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**message_html:** `typing.Optional[str]` — Nonempty finished message HTML.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `typing.Optional[str]` — Internal name. Omitted fields preserve their saved values.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**owner_id:** `typing.Optional[str]` — Enabled teammate who owns the broadcast.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**scheduled_for:** `typing.Optional[datetime.datetime]` — Future RFC3339 timestamp with a timezone offset to schedule or reschedule. Null cancels; omission preserves the schedule. Never sends immediately.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sender_email_app_id:** `typing.Optional[str]` — Email support inbox. Null clears it only if the resulting broadcast is a draft.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**subject:** `typing.Optional[str]` — Required nonempty subject for email broadcasts; omit for channel delivery.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.broadcasts.<a href="src/usepylon/broadcasts/client.py">send</a>(...) -> MutateBroadcastResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Queues the saved unscheduled draft for immediate asynchronous delivery. Only supported send-once email and Slack/Teams drafts can be sent; recurring, series and Telegram are rejected. Choose a valid sender and explicit recipients first. Cancel any existing schedule before sending. Check GetBroadcast for delivery state. A stale expected_revision or a draft already queued for delivery returns 409. After a timeout, read GetBroadcast to check whether the send was accepted; never create another broadcast solely because a response was lost.
+
+**Rate limit:** 30 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.broadcasts.send(
+    broadcast_id="id",
+    expected_revision="expected_revision",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**broadcast_id:** `str` — Broadcast ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**expected_revision:** `str` — Revision from the latest read of the unscheduled draft.
     
 </dd>
 </dl>
@@ -1997,7 +2250,7 @@ See [Search filters](https://docs.usepylon.com/pylon-docs/developer/api/conventi
 
 Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -2086,7 +2339,7 @@ client.call_recordings.search()
 
 Returns a single call recording by ID.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -2236,7 +2489,7 @@ client.call_recordings.delete(
 
 Updates a call recording by ID. Only provided fields are modified.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -2328,7 +2581,7 @@ client.call_recordings.update(
 
 Returns a paginated list of contacts for the organization.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -2409,7 +2662,7 @@ client.contacts.list()
 
 Creates a new contact with the specified email and optional metadata.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 450 requests per minute
 </dd>
 </dl>
 </dd>
@@ -2554,6 +2807,83 @@ Known values: `no_access`, `member`, `admin`. This list is not exhaustive.
 </dl>
 </details>
 
+<details><summary><code>client.contacts.<a href="src/usepylon/contacts/client.py">erase</a>(...) -> EraseContactsResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Finds the contacts with the given email addresses and erases their personal data from their messages, issues and attachments in the background. Only available to admins. Addresses that match no contact are returned in `not_found` and nothing is erased for them. When at least one address matches, the response is 202 with the ID of the job that performs the erasure.
+
+**Rate limit:** 30 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.contacts.erase(
+    emails=[
+        "emails"
+    ],
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**emails:** `typing.List[str]` — The email addresses to erase, from 1 to 100. Matching ignores case. Every contact with one of these addresses is erased.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.contacts.<a href="src/usepylon/contacts/client.py">merge</a>(...) -> MergeContactsResponseBody</code></summary>
 <dl>
 <dd>
@@ -2670,7 +3000,7 @@ Use `updated_at` to filter on the contact record's stored update timestamp. Time
 
 Set `field` to the custom field's slug. A custom field with the slug `updated_at` takes precedence over the built-in field.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -2767,7 +3097,7 @@ client.contacts.search()
 
 Returns a single contact by ID or external ID.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -2840,7 +3170,7 @@ client.contacts.get(
 <dl>
 <dd>
 
-Permanently deletes a contact by ID or external ID.
+Permanently deletes a contact by ID or external ID. With `erase`, the contact's personal data is erased in the background before the contact is deleted.
 
 **Rate limit:** 30 requests per minute
 </dd>
@@ -2891,6 +3221,17 @@ client.contacts.delete(
 <dl>
 <dd>
 
+**erase:** `typing.Optional[bool]` 
+
+Erase the contact's personal data from its messages, issues and attachments before deleting it. Only available to admins.
+The erasure runs in the background: the response is 202 with the ID of the job that performs it.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -2917,7 +3258,7 @@ client.contacts.delete(
 
 Updates a contact by ID or external ID. Only provided fields are modified.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 450 requests per minute
 </dd>
 </dl>
 </dd>
@@ -3172,7 +3513,7 @@ client.contacts.portal_invitation(
 
 Returns all custom field definitions for the specified object type. Use `slug` (and `select_metadata.options[].slug` for option values) in API writes and filters.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -3247,7 +3588,7 @@ client.custom_fields.list(
 
 Creates a new custom field definition for the specified object type.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -3404,7 +3745,7 @@ client.custom_fields.create(
 
 Returns a single custom field definition by ID.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -3479,7 +3820,7 @@ client.custom_fields.get(
 
 Updates a custom field definition. Only provided fields are modified.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -3651,7 +3992,7 @@ client.custom_fields.update(
 
 Returns paginated custom objects of the given type.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -3742,7 +4083,7 @@ client.custom_objects.list(
 
 Creates a new custom object instance of the given type. To link the object to an account, pass the built-in Account relationship field in `custom_fields`: `{"name":"Example","custom_fields":{"account":{"value":"account_uuid"}}}`.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -3962,7 +4303,7 @@ Field | Allowed operators |
 `source` | `equals`, `in`, `not_in` |
 `created_at` | `time_is_after`, `time_is_before`, `time_range` |
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -4061,7 +4402,7 @@ client.custom_objects.search(
 
 Returns a single custom object by ID, including its custom field values.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -4229,7 +4570,7 @@ client.custom_objects.delete(
 
 Updates a custom object. Only provided fields are modified. To update the linked account, pass the built-in Account relationship field in `custom_fields`: `{"custom_fields":{"account":{"value":"account_uuid"}}}`.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -4330,7 +4671,7 @@ client.custom_objects.update(
 
 Returns the email addresses Pylon will not send to, most recently suppressed first. Pass `email` to check a single address; an empty `data` array means it is not suppressed.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -4495,7 +4836,7 @@ client.email_suppressions.delete(
 
 Creates a new feature request. When should_auto_fetch_evidence is true, supporting evidence is automatically gathered and used to generate the description.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -4777,7 +5118,7 @@ client.feature_requests.search()
 
 Returns a single feature request by ID. Optionally includes evidence items when fetch_evidence is true.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -4935,7 +5276,7 @@ client.feature_requests.delete(
 
 Updates an existing feature request. Only provided fields are modified.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -5026,7 +5367,7 @@ client.feature_requests.update(
 
 Creates a manual evidence record linking a customer account to a feature request. Repeated requests create separate evidence records.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -5219,7 +5560,7 @@ client.feature_requests.link_external_issue(
 
 Toggles portal visibility for a set of accounts on a feature request. Idempotent — adding already-visible accounts or removing already-hidden accounts is a no-op. Note: visibility only takes effect when the Feature Requests tab is enabled in portal settings.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -5315,7 +5656,7 @@ client.feature_requests.set_portal_visibility(
 
 Creates an issue group and attaches its initial child issues atomically.
 
-**Rate limit:** 30 requests per minute
+**Rate limit:** 45 requests per minute
 </dd>
 </dl>
 </dd>
@@ -5402,7 +5743,7 @@ client.issue_groups.create(
 
 Returns all issue statuses for the organization. Use `slug` as `state` in PATCH /issues and issue search filters.
 
-**Rate limit:** 30 requests per minute
+**Rate limit:** 60 requests per minute
 </dd>
 </dl>
 </dd>
@@ -5468,7 +5809,7 @@ client.issue_statuses.list()
 
 Returns a paginated list of issues created within a required time range (max 365 days). Results are sorted by created_at, newest first. To filter on updated_at or other timestamps, use POST /issues/search.
 
-**Rate limit:** 30 requests per minute
+**Rate limit:** 45 requests per minute
 </dd>
 </dl>
 </dd>
@@ -5570,6 +5911,8 @@ client.issues.list(
 Creates a new issue and its first message. Requires either an account_id or requester information.
 
 Requester fields identify the customer, user_id or contact_id identifies the first-message author, and destination_metadata controls delivery. These choices are independent. If destination_metadata is omitted, the first message is an internal note and no customer is contacted. See the request-field descriptions and examples for destination-specific requirements.
+
+If WhatsApp rejects the template message sent to open a whatsapp-destination issue, the issue is not created and the response is HTTP 502 with code whatsapp_send_rejected. errors names the failed step and includes WhatsApp's error code and message, such as 131000.
 
 **Rate limit:** 30 requests per minute
 </dd>
@@ -5682,7 +6025,7 @@ client.issues.create(
 <dl>
 <dd>
 
-**custom_fields:** `typing.Optional[typing.List[CustomFieldValue]]` — An array of custom fields to be used on this issue.
+**custom_fields:** `typing.Optional[typing.List[CreateIssueCustomField]]` — An array of custom fields to be used on this issue.
     
 </dd>
 </dl>
@@ -5786,7 +6129,7 @@ client.issues.create(
 <dl>
 <dd>
 
-**user_id:** `typing.Optional[str]` — The internal Pylon user to attribute the first message to. This does not assign the user as the requester. Only one of user_id or contact_id can be provided. If neither is set, the API token's user is used. A token that acts as a non-admin teammate may only use that teammate's own ID.
+**user_id:** `typing.Optional[str]` — For drafts, the owner must be an active human teammate with issue write access on the account. Defaults to the token's human user. Service and unlinked tokens must specify user_id. For immediate creation, the internal Pylon user to attribute the first message to. This does not assign the user as the requester. Only one of user_id or contact_id can be provided. If neither is set, the API token's user is used. A token that acts as a non-admin teammate may only use that teammate's own ID.
     
 </dd>
 </dl>
@@ -6177,6 +6520,12 @@ Field | Allowed operators |
 `number_of_child_issues` | `equals`, `greater_than`, `greater_than_or_equals`, `less_than`, `less_than_or_equals`, `is_set`, `is_unset` |
 `created_in_channel_id` | `equals`, `in`, `not_in`, `string_contains`, `starts_with`, `ends_with`, `is_set`, `is_unset` |
 `product_area` | `equals`, `in`, `not_in`, `is_set`, `is_unset` |
+`first_response_breach_time` | `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last`, `is_set`, `is_unset` |
+`resolution_breach_time` | `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last`, `is_set`, `is_unset` |
+`is_first_response_breach` | `equals`, `in`, `not_in` |
+`is_resolution_breach` | `equals`, `in`, `not_in` |
+`ai_agent_has_been_assigned` | `equals`, `in`, `not_in` |
+`ai_agent_has_escalated` | `equals`, `in`, `not_in` |
 
 ### Filter syntax and operators
 
@@ -6203,6 +6552,9 @@ Field | Values and behavior |
 `parent_issue_group_id` | The ID of the issue group the issue belongs to. |
 `product_area` | A product area slug, such as `billing`. |
 `tags` | A tag name or ID. |
+`is_first_response_breach`, `is_resolution_breach` | `true` or `false`. Evaluated against the issue's stored `first_response_breach_time` / `resolution_breach_time` columns, which can differ from the SLA-record-backed `first_response_breached` / `resolution_breached` response fields when an SLA policy is applied after the issue already received a first response or resolution. |
+`ai_agent_has_been_assigned` | `true` or `false`. Matches issues an AI support agent has been assigned to. |
+`ai_agent_has_escalated` | `true` or `false`. Matches issues an AI support agent escalated or handed off. |
 
 ### Messages, timestamps, and counts
 
@@ -6379,7 +6731,7 @@ client.issues.search(
 
 Returns a single issue by ID or issue number.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -6529,7 +6881,7 @@ client.issues.delete(
 
 Updates an existing issue. Only provided fields are modified.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -7367,6 +7719,14 @@ client.issues.reply(
 <dl>
 <dd>
 
+**disallow_state_transition:** `typing.Optional[bool]` — Set to true to send this reply without automatically changing the issue's status. Triggers can still change the status. Defaults to false.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **email_info:** `typing.Optional[CreateIssueReplyEmailInfo]` 
     
 </dd>
@@ -7409,7 +7769,7 @@ client.issues.reply(
 
 Snoozes an issue until the specified date and time.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -7480,6 +7840,199 @@ client.issues.snooze(
 </dl>
 </details>
 
+<details><summary><code>client.issues.<a href="src/usepylon/issues/client.py">create_draft</a>(...) -> CreateIssueDraftResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Save a private Slack draft without creating an issue or sending a message. The owner can review and send it from Drafts. Each call saves a separate draft.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+from usepylon.issues import CreateDraftIssuesRequestDestinationMetadata
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.issues.create_draft(
+    account_id="acc_123",
+    body_html="<p>Subscriptions grew 12% this week.</p>",
+    title="Campaign results",
+    user_id="user_123",
+    destination_metadata=CreateDraftIssuesRequestDestinationMetadata(
+        destination="slack",
+        slack_channel_id="C0123456789",
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**account_id:** `str` — The account that this issue belongs to. If requester_id is also provided, the requester must belong to this account. If requester_email is provided, the contact is found or created in this account.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**body_html:** `str` — The HTML content of the body of the issue.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**title:** `str` — The title of the issue.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**destination_metadata:** `CreateDraftIssuesRequestDestinationMetadata` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**draft:** `typing.Literal` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**assignee_id:** `typing.Optional[str]` — The user the issue should be assigned to.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**attachment_urls:** `typing.Optional[typing.List[str]]` — URLs of files to attach to the issue's first message.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**custom_fields:** `typing.Optional[typing.List[CreateIssueCustomField]]` — An array of custom fields to be used on this issue.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**customer_portal_visible:** `typing.Optional[bool]` — Whether the issue should be visible in the customer portal. When destination is "customer_portal", this is set to true and cannot be false.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**priority:** `typing.Optional[CreateDraftIssuesRequestPriority]` — The priority of the issue. Can be one of: urgent, high, medium, or low.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requester_email:** `typing.Optional[str]` — Email of an existing requester on this account.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requester_id:** `typing.Optional[str]` — The customer this issue is for. Sets the "Requester" shown in the issue sidebar but does not control who authored the first message. If account_id is omitted, the requester's primary account is used when available. If requester_email is also provided, requester_id takes precedence.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**tags:** `typing.Optional[typing.List[str]]` — An array of strings to use as tags on this issue. If provided, the issue tags will be updated to the given tags.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**team_id:** `typing.Optional[str]` — The ID of the team this issue should be assigned to.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**user_id:** `typing.Optional[str]` — Draft owner. Required for service and unlinked tokens.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## KnowledgeBases
 <details><summary><code>client.knowledge_bases.<a href="src/usepylon/knowledge_bases/client.py">list</a>() -> GetKnowledgeBasesResponseBody</code></summary>
 <dl>
@@ -7495,7 +8048,7 @@ client.issues.snooze(
 
 Returns all knowledge bases for the organization.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -7560,7 +8113,7 @@ client.knowledge_bases.list()
 
 Returns a single knowledge base by ID.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -7636,7 +8189,7 @@ client.knowledge_bases.get(
 
 Returns all macro groups for the organization.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -7702,7 +8255,7 @@ client.macro_groups.list()
 
 Returns all macros for the organization. Optionally filter by macro group ID.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -7775,7 +8328,7 @@ client.macros.list()
 
 Creates a new macro within the specified macro group.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 450 requests per minute
 </dd>
 </dl>
 </dd>
@@ -7900,7 +8453,7 @@ client.macros.create(
 
 Returns a single macro by ID.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -8050,7 +8603,7 @@ client.macros.delete(
 
 Updates an existing macro by ID. All fields are optional; only provided fields will be updated.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 450 requests per minute
 </dd>
 </dl>
 </dd>
@@ -8182,7 +8735,7 @@ client.macros.update(
 
 Returns the organization and user associated with the credentials used for authentication.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -8381,7 +8934,7 @@ Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`.
 
 Milestones belonging to an unlaunched project are not returned.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -8470,7 +9023,7 @@ client.milestones.search()
 
 Returns a single milestone by ID.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -8889,7 +9442,7 @@ Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`.
 
 Set `field` to the custom field's slug.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -8978,7 +9531,7 @@ client.projects.search()
 
 Returns a single project by ID.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -9277,7 +9830,7 @@ client.projects.update(
 Get SLAs changed since a time
 Returns SLAs in the order they last changed, oldest first, including deleted SLAs.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -9367,7 +9920,7 @@ client.slas.list()
 
 Returns all surveys for the organization.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -9444,7 +9997,7 @@ See [Search filters](https://docs.usepylon.com/pylon-docs/developer/api/conventi
 
 Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -9533,7 +10086,7 @@ client.surveys.search()
 
 Returns a single survey by ID.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -9609,7 +10162,7 @@ client.surveys.get(
 
 Returns all tags for the organization.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -9674,7 +10227,7 @@ client.tags.list()
 
 Creates a new tag with the specified value and object type.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 450 requests per minute
 </dd>
 </dl>
 </dd>
@@ -9766,7 +10319,7 @@ client.tags.create(
 
 Returns tags the caller can read, newest first, optionally narrowed to one object type and to values containing search_text.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -9863,7 +10416,7 @@ client.tags.search()
 
 Returns a single tag by ID.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -10013,7 +10566,7 @@ client.tags.delete(
 
 Updates an existing tag. Only provided fields are modified.
 
-**Rate limit:** 30 requests per minute
+**Rate limit:** 45 requests per minute
 </dd>
 </dl>
 </dd>
@@ -10105,7 +10658,7 @@ client.tags.update(
 
 Returns all task statuses for the organization.
 
-**Rate limit:** 30 requests per minute
+**Rate limit:** 60 requests per minute
 </dd>
 </dl>
 </dd>
@@ -10463,7 +11016,7 @@ Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`.
 
 Set `field` to the custom field's slug.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -10552,7 +11105,7 @@ client.tasks.search()
 
 Returns a single task by ID.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -11079,7 +11632,7 @@ client.tasks.link_issue(
 Returns all teams for the organization, each with how it assigns issues and its recurring
 assignment schedule if it has one.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -11145,7 +11698,7 @@ client.teams.list()
 Creates a new team with a name and optional member list. Optionally sets how the team
 assigns issues and creates its recurring assignment schedule in the same call.
 
-**Rate limit:** 30 requests per minute
+**Rate limit:** 45 requests per minute
 </dd>
 </dl>
 </dd>
@@ -11245,7 +11798,7 @@ client.teams.create(
 Returns a single team by ID, with how it assigns issues and its recurring assignment
 schedule if it has one.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -11399,7 +11952,7 @@ Updates an existing team, including how it assigns issues and its recurring assi
 schedule. Only provided fields are modified; supplying schedule.blocks replaces the whole
 rotation, and omitting it leaves the rotation unchanged.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -11507,7 +12060,7 @@ client.teams.update(
 
 Returns all ticket forms for the organization.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -11572,7 +12125,7 @@ client.ticket_forms.list()
 
 Returns a single ticket form by ID.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -11763,7 +12316,7 @@ client.ticket_forms.submit(
 
 Returns all training data configurations for the organization.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -12161,7 +12714,7 @@ client.training_data.upload_content()
 
 Returns a single training data configuration by ID.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -12240,7 +12793,7 @@ Permission and issue access rule filters use the same filter shape that search e
 a filter the API can't represent is omitted and marked filter_unsupported. A "current_user"
 value in a filter means the user the permission is checked for.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -12306,7 +12859,7 @@ client.user_roles.list()
 
 Returns the built-in and custom user statuses for the organization. Use `slug` in a team's `assignment_configuration.assignable_user_statuses`.
 
-**Rate limit:** 30 requests per minute
+**Rate limit:** 60 requests per minute
 </dd>
 </dl>
 </dd>
@@ -12372,7 +12925,7 @@ client.user_statuses.list()
 
 Returns all users for the organization.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -12549,7 +13102,7 @@ See [Search filters](https://docs.usepylon.com/pylon-docs/developer/api/conventi
 
 Use `updated_at` to filter on the user record's stored update timestamp. Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -12638,7 +13191,7 @@ client.users.search()
 
 Returns a single user by ID.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -12712,8 +13265,10 @@ client.users.get(
 <dd>
 
 Updates an existing user. Only provided fields are modified.
+Requires users settings write access. Changing another user's `status` alone needs nothing more.
+Changing any other field of another user, or `role_id` or `is_deactivated` for anyone, requires admin permissions.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -12826,6 +13381,436 @@ restore any of these. Users provisioned through SCIM must be deactivated and rea
 </dl>
 </details>
 
+## WebhookEndpoints
+<details><summary><code>client.webhook_endpoints.<a href="src/usepylon/webhook_endpoints/client.py">list</a>() -> GetWebhookEndpointsResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Lists the organization's outbound webhook endpoints without signing secrets.
+Requires `read:webhooks_settings`.
+
+**Rate limit:** 600 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.webhook_endpoints.list()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.webhook_endpoints.<a href="src/usepylon/webhook_endpoints/client.py">create</a>(...) -> CreateWebhookEndpointResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Registers an outbound webhook endpoint. Use its ID in a trigger's "Send webhook" action to start delivery.
+Save the signing secret from this response. Pylon only returns it when you create the endpoint.
+Requires `write:webhooks_settings`.
+
+**Rate limit:** 45 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.webhook_endpoints.create(
+    name="Escalations",
+    target="https://hooks.example.com/pylon",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**name:** `str` — The webhook endpoint's name.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**target:** `str` — The URL Pylon sends to.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**headers:** `typing.Optional[typing.List[WebhookEndpointHeader]]` — Headers Pylon adds to each request. Mark credentials is_secret so they're encrypted and hidden on read.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**method:** `typing.Optional[str]` — The HTTP method: GET, POST, PUT, PATCH, or DELETE. Defaults to POST.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.webhook_endpoints.<a href="src/usepylon/webhook_endpoints/client.py">get</a>(...) -> WebhookEndpointResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns an outbound webhook endpoint without its signing secret.
+Requires `read:webhooks_settings`.
+
+**Rate limit:** 600 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.webhook_endpoints.get(
+    id="id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` — The ID of the webhook endpoint.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.webhook_endpoints.<a href="src/usepylon/webhook_endpoints/client.py">delete</a>(...) -> DeleteWebhookEndpointResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Trigger actions that use this endpoint stop sending webhooks. Requires `write:webhooks_settings`.
+
+**Rate limit:** 30 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.webhook_endpoints.delete(
+    id="id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` — The ID of the webhook endpoint.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.webhook_endpoints.<a href="src/usepylon/webhook_endpoints/client.py">update</a>(...) -> WebhookEndpointResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Changes only the fields provided. Requires `write:webhooks_settings`.
+
+**Rate limit:** 45 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.webhook_endpoints.update(
+    id="id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` — The ID of the webhook endpoint.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**headers:** `typing.Optional[typing.List[WebhookEndpointHeader]]` 
+
+Replaces all headers when present. Send an empty array to remove all headers.
+If the URL is unchanged, send the same key with is_secret set to true and value set to "********" to keep a secret.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**method:** `typing.Optional[str]` — The HTTP method: GET, POST, PUT, PATCH, or DELETE.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `typing.Optional[str]` — The webhook endpoint's name.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**target:** `typing.Optional[str]` — The URL Pylon sends to. If you change any part of the URL, send new values for any secret headers you want to keep.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Accounts Highlights
 <details><summary><code>client.accounts.highlights.<a href="src/usepylon/accounts/highlights/client.py">create</a>(...) -> CreateAccountHighlightResponseBody</code></summary>
 <dl>
@@ -12841,7 +13826,7 @@ restore any of these. Users provisioned through SCIM must be deactivated and rea
 
 Creates a new highlight on an account.
 
-**Rate limit:** 30 requests per minute
+**Rate limit:** 45 requests per minute
 </dd>
 </dl>
 </dd>
@@ -13025,7 +14010,7 @@ client.accounts.highlights.delete(
 
 Updates an existing account highlight. Only provided fields are modified.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -13126,7 +14111,7 @@ client.accounts.highlights.update(
 
 Creates a parent or partner relationship for the account in the URL.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -13219,7 +14204,7 @@ client.accounts.relationships.create(
 
 Returns the parent-child and partner-client relationships where the account is the child or client.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -13382,7 +14367,7 @@ The {id} parameter accepts either:
 - Internal account ID (UUID format)
 - External ID (any string format)
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -13499,7 +14484,7 @@ The {id} parameter accepts either:
 - Internal account ID (UUID format)
 - External ID (any string format)
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -13635,7 +14620,7 @@ The {id} parameter accepts either:
 - Internal account ID (UUID format)
 - External ID (any string format)
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -13743,7 +14728,7 @@ client.accounts.email_activities.list(
 
 Returns notes from a specific Notes block in an account notebook.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -13843,7 +14828,7 @@ client.accounts.notebook_blocks.notes.list(
 
 Creates a note in a specific Notes block in an account notebook.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -13945,7 +14930,7 @@ client.accounts.notebook_blocks.notes.create(
 
 Adds an option to a select or multiselect custom field.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -14130,7 +15115,7 @@ client.custom_fields.select_options.delete(
 
 Updates an option's slug, label, or AI description. Slug changes preserve existing values and migrate persisted filters.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -14325,7 +15310,7 @@ client.issue_groups.children.add(
 
 Removes one child issue. An issue group must retain at least one child.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -14410,7 +15395,7 @@ client.issue_groups.children.remove(
 
 Returns the list of followers for the specified issue.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -14485,7 +15470,7 @@ client.issues.followers.list(
 
 By default, adds followers. To remove followers, set the operation field to "remove".
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -14589,7 +15574,7 @@ Set public_only=true to exclude internal notes and hidden messages and remove in
 
 To post a reply, use the message's top-level id—not thread_id or email_info.message_id. To post an internal note, use an internal thread's thread_id or an internal note's top-level id. Omit both limit and cursor to return all messages; when cursor is provided without limit, the page size defaults to 100.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -14688,7 +15673,7 @@ client.issues.messages.list(
 
 Returns a single message. When has_full_body is true, full_message_html contains the full original email, including quoted history and any answers typed inline inside it that message_html omits.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -14855,7 +15840,8 @@ client.issues.messages.delete(
 <dd>
 
 Replaces the body of a message and syncs the edit to its connected channel (Slack, Microsoft Teams, Discord, Google Chat, Telegram, or the chat widget).
-Only messages authored by the API token's user can be edited. Emails, customer messages, and redacted messages cannot be edited.
+You can edit messages authored by the API token's user. With issue write access, you can also edit customer messages received through the issue's own custom source. These edits stay in Pylon.
+Emails, other customer messages, and redacted messages cannot be edited.
 Callers without issue write access can edit only their own internal notes.
 
 **Rate limit:** 30 requests per minute
@@ -15054,7 +16040,7 @@ client.issues.messages.redact(
 Get an issue's SLAs
 Returns the issue's current SLAs, newest first. Deleted SLAs are left out.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -15130,7 +16116,7 @@ client.issues.slas.list(
 
 Returns paginated CSAT and custom survey responses associated with an issue.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -15246,7 +16232,7 @@ client.issues.survey_responses.list(
 
 Returns all threads for the specified issue.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -15424,7 +16410,7 @@ Linking an existing Slack thread imports its message history and enables ongoing
 
 Returns voice call records for the specified phone issue. Each call includes its participants and its recordings, with parsed transcript segments and a presigned download URL for the audio file. Recordings whose transcript has not yet completed are omitted; refetch later to see them.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -15691,7 +16677,7 @@ client.issues.messages.reactions.delete(
 
 Returns a paginated list of articles for the specified knowledge base.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -15798,7 +16784,7 @@ client.knowledge_bases.articles.list(
 
 Creates a new article within a knowledge base.
 
-**Rate limit:** 30 requests per minute
+**Rate limit:** 45 requests per minute
 </dd>
 </dl>
 </dd>
@@ -15963,7 +16949,7 @@ client.knowledge_bases.articles.create(
 
 Returns a single article by ID within the specified knowledge base.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -16139,7 +17125,7 @@ client.knowledge_bases.articles.delete(
 
 Updates an existing article. Only provided fields are modified.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -16313,6 +17299,90 @@ client.knowledge_bases.articles.update(
 </dl>
 </details>
 
+<details><summary><code>client.knowledge_bases.articles.<a href="src/usepylon/knowledge_bases/articles/client.py">publish_translations</a>(...) -> PublishArticleTranslationsResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Queues regeneration and publication of missing or outdated Auto-translate languages for one published article. Uses the published source version, even when a newer draft exists. Manual translations are skipped and Auto-translate stays enabled. Requires article publishing permission and Auto-translate access. One request covers all supported languages. The response confirms queueing only. Languages are skipped if the source version changes or Auto-translate is turned off before publication.
+
+**Rate limit:** 30 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.knowledge_bases.articles.publish_translations(
+    knowledge_base_id="id",
+    article_id="article_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**knowledge_base_id:** `str` — The ID of the knowledge base.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**article_id:** `str` — The ID of the article.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.knowledge_bases.articles.<a href="src/usepylon/knowledge_bases/articles/client.py">request_review</a>(...) -> RequestArticleReviewResponseBody</code></summary>
 <dl>
 <dd>
@@ -16428,7 +17498,7 @@ client.knowledge_bases.articles.request_review(
 
 Returns all collections for the specified knowledge base.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -16503,7 +17573,7 @@ client.knowledge_bases.collections.list(
 
 Creates a new collection within a knowledge base.
 
-**Rate limit:** 30 requests per minute
+**Rate limit:** 45 requests per minute
 </dd>
 </dl>
 </dd>
@@ -16619,7 +17689,7 @@ client.knowledge_bases.collections.create(
 
 Returns a single collection by ID within the specified knowledge base.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 240 requests per minute
 </dd>
 </dl>
 </dd>
@@ -16787,7 +17857,7 @@ client.knowledge_bases.collections.delete(
 
 Updates an existing collection. Only provided fields are modified.
 
-**Rate limit:** 30 requests per minute
+**Rate limit:** 45 requests per minute
 </dd>
 </dl>
 </dd>
@@ -16904,7 +17974,7 @@ client.knowledge_bases.collections.update(
 
 Returns every path redirect in a knowledge base.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -16979,7 +18049,7 @@ client.knowledge_bases.route_redirects.list(
 
 Creates a path redirect within a knowledge base, mapping a source path to an article or collection.
 
-**Rate limit:** 30 requests per minute
+**Rate limit:** 45 requests per minute
 </dd>
 </dl>
 </dd>
@@ -17173,7 +18243,7 @@ client.knowledge_bases.route_redirects.delete(
 
 Returns a theme's editable files, including current draft and published content.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -17257,7 +18327,7 @@ client.knowledge_bases.themes.get(
 
 Replaces one or more complete theme files in a single atomic draft update. Use the publish endpoint to make the changes live.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -17425,6 +18495,186 @@ client.knowledge_bases.themes.publish(
 </dl>
 </details>
 
+## Qa Grades
+<details><summary><code>client.qa.grades.<a href="src/usepylon/qa/grades/client.py">list</a>(...) -> GetQaGradesResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Compare original AI grades with final grades. Submitted reviews replace standalone AI rows. Drafts are excluded.
+Requires Human QA, issue read access and QA read or workspace admin permission. Agent targets also require Agent QA results access.
+Only visible issues are included. Continue while pagination is present, even on an empty page.
+
+**Rate limit:** 30 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.qa.grades.list()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**cursor:** `typing.Optional[str]` — The previous page's opaque cursor. Keep the same filters and caller.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — Grades per page. Defaults to 100, maximum 200.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**start_time:** `typing.Optional[datetime.datetime]` — Inclusive last update time (RFC3339).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**end_time:** `typing.Optional[datetime.datetime]` — Exclusive last update time (RFC3339).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**issue_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**rubric_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**metric_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**target:** `typing.Optional[ListGradesRequestTarget]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**teammate_user_id:** `typing.Optional[str]` — The teammate being graded.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_id:** `typing.Optional[str]` — The agent being graded.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**reviewer_user_id:** `typing.Optional[str]` — The person who submitted the grade or override.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**source:** `typing.Optional[ListGradesRequestSource]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**reviewed_by_human:** `typing.Optional[bool]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**is_overridden:** `typing.Optional[bool]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Qa Scores
 <details><summary><code>client.qa.scores.<a href="src/usepylon/qa/scores/client.py">list</a>(...) -> GetQaScoresResponseBody</code></summary>
 <dl>
@@ -17541,7 +18791,7 @@ client.qa.scores.list()
 Returns paginated survey responses visible to the caller, optionally filtered by time range, account, or contact.
 Responses to surveys on issues the caller cannot read are omitted, so a page can hold fewer than limit responses, even none. Keep requesting with pagination.cursor while has_next_page is true.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -17665,7 +18915,7 @@ client.surveys.responses.list(
 
 Returns all comments for a task, ordered by creation time.
 
-**Rate limit:** 300 requests per minute
+**Rate limit:** 600 requests per minute
 </dd>
 </dl>
 </dd>
@@ -17740,7 +18990,7 @@ client.tasks.comments.list(
 
 Creates a new comment on a task. The authenticated user is the author.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
@@ -17916,7 +19166,7 @@ client.tasks.comments.delete(
 
 Updates an existing comment. Only the original author can update their comment.
 
-**Rate limit:** 120 requests per minute
+**Rate limit:** 180 requests per minute
 </dd>
 </dl>
 </dd>
