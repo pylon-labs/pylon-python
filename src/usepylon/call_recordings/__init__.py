@@ -7,7 +7,8 @@ from importlib import import_module
 
 if typing.TYPE_CHECKING:
     from .types import CreateCallRecordingRequestAppType
-_dynamic_imports: typing.Dict[str, str] = {"CreateCallRecordingRequestAppType": ".types"}
+    from . import transcript
+_dynamic_imports: typing.Dict[str, str] = {"CreateCallRecordingRequestAppType": ".types", "transcript": ".transcript"}
 
 
 def __getattr__(attr_name: str) -> typing.Any:
@@ -31,4 +32,4 @@ def __dir__():
     return sorted(lazy_attrs)
 
 
-__all__ = ["CreateCallRecordingRequestAppType"]
+__all__ = ["CreateCallRecordingRequestAppType", "transcript"]

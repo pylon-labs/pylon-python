@@ -30,6 +30,9 @@ if typing.TYPE_CHECKING:
     from .broadcast_left_out_account import BroadcastLeftOutAccount
     from .bulk_issue_result import BulkIssueResult
     from .call_recording import CallRecording
+    from .call_recording_message import CallRecordingMessage
+    from .call_recording_participant import CallRecordingParticipant
+    from .call_recording_transcript import CallRecordingTranscript
     from .channel import Channel
     from .collection import Collection
     from .collection_visibility_config import CollectionVisibilityConfig
@@ -151,6 +154,7 @@ if typing.TYPE_CHECKING:
     from .get_audit_logs_response_body import GetAuditLogsResponseBody
     from .get_broadcast_response_body import GetBroadcastResponseBody
     from .get_call_recording_response_body import GetCallRecordingResponseBody
+    from .get_call_recording_transcript_response_body import GetCallRecordingTranscriptResponseBody
     from .get_collection_response_body import GetCollectionResponseBody
     from .get_collections_response_body import GetCollectionsResponseBody
     from .get_contact_response_body import GetContactResponseBody
@@ -227,6 +231,7 @@ if typing.TYPE_CHECKING:
     from .issue_custom_field_value import IssueCustomFieldValue
     from .issue_external_id import IssueExternalId
     from .issue_group_mutation_response_body import IssueGroupMutationResponseBody
+    from .issue_product_area import IssueProductArea
     from .issue_status import IssueStatus
     from .issue_thread import IssueThread
     from .knowledge_base import KnowledgeBase
@@ -405,6 +410,9 @@ _dynamic_imports: typing.Dict[str, str] = {
     "BroadcastLeftOutAccount": ".broadcast_left_out_account",
     "BulkIssueResult": ".bulk_issue_result",
     "CallRecording": ".call_recording",
+    "CallRecordingMessage": ".call_recording_message",
+    "CallRecordingParticipant": ".call_recording_participant",
+    "CallRecordingTranscript": ".call_recording_transcript",
     "Channel": ".channel",
     "Collection": ".collection",
     "CollectionVisibilityConfig": ".collection_visibility_config",
@@ -526,6 +534,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "GetAuditLogsResponseBody": ".get_audit_logs_response_body",
     "GetBroadcastResponseBody": ".get_broadcast_response_body",
     "GetCallRecordingResponseBody": ".get_call_recording_response_body",
+    "GetCallRecordingTranscriptResponseBody": ".get_call_recording_transcript_response_body",
     "GetCollectionResponseBody": ".get_collection_response_body",
     "GetCollectionsResponseBody": ".get_collections_response_body",
     "GetContactResponseBody": ".get_contact_response_body",
@@ -602,6 +611,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "IssueCustomFieldValue": ".issue_custom_field_value",
     "IssueExternalId": ".issue_external_id",
     "IssueGroupMutationResponseBody": ".issue_group_mutation_response_body",
+    "IssueProductArea": ".issue_product_area",
     "IssueStatus": ".issue_status",
     "IssueThread": ".issue_thread",
     "KnowledgeBase": ".knowledge_base",
@@ -804,6 +814,9 @@ __all__ = [
     "BroadcastLeftOutAccount",
     "BulkIssueResult",
     "CallRecording",
+    "CallRecordingMessage",
+    "CallRecordingParticipant",
+    "CallRecordingTranscript",
     "Channel",
     "Collection",
     "CollectionVisibilityConfig",
@@ -925,6 +938,7 @@ __all__ = [
     "GetAuditLogsResponseBody",
     "GetBroadcastResponseBody",
     "GetCallRecordingResponseBody",
+    "GetCallRecordingTranscriptResponseBody",
     "GetCollectionResponseBody",
     "GetCollectionsResponseBody",
     "GetContactResponseBody",
@@ -1001,6 +1015,7 @@ __all__ = [
     "IssueCustomFieldValue",
     "IssueExternalId",
     "IssueGroupMutationResponseBody",
+    "IssueProductArea",
     "IssueStatus",
     "IssueThread",
     "KnowledgeBase",

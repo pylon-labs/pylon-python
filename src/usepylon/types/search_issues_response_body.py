@@ -11,6 +11,11 @@ from .pagination import Pagination
 class SearchIssuesResponseBody(UniversalBaseModel):
     data: typing.List[Issue]
     pagination: typing.Optional[Pagination] = None
+    permission_limited: typing.Optional[bool] = pydantic.Field(default=None)
+    """
+    Whether the caller's permissions may leave out issues that match the search. It depends only on the caller's access, not on which issues matched.
+    """
+
     request_id: str
 
     if IS_PYDANTIC_V2:

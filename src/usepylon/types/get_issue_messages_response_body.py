@@ -15,6 +15,11 @@ class GetIssueMessagesResponseBody(UniversalBaseModel):
     """
 
     pagination: typing.Optional[Pagination] = None
+    permission_limited: typing.Optional[bool] = pydantic.Field(default=None)
+    """
+    Whether messages were left out because they are in internal threads the caller can't see.
+    """
+
     request_id: str = pydantic.Field()
     """
     The request ID for tracking.

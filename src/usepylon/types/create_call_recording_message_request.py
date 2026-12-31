@@ -19,12 +19,12 @@ class CreateCallRecordingMessageRequest(UniversalBaseModel):
 
     speaker_email: typing.Optional[str] = pydantic.Field(default=None)
     """
-    The speaker's email. Must appear in participant_emails or match primary_user_email (case-insensitive). Each message needs speaker_email, speaker_name, or both.
+    The speaker's email. When provided, must appear in participant_emails or match primary_user_email (case-insensitive). Omit both speaker_email and speaker_name if the speaker is unknown.
     """
 
     speaker_name: typing.Optional[str] = pydantic.Field(default=None)
     """
-    The speaker's display name. Each message needs speaker_email, speaker_name, or both.
+    The speaker's display name. Defaults to "Unknown Speaker" when both speaker_email and speaker_name are empty.
     """
 
     if IS_PYDANTIC_V2:
