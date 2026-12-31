@@ -14,6 +14,7 @@ from .google_chat_info import GoogleChatInfo
 from .issue_ai_agent import IssueAiAgent
 from .issue_chat_widget_info import IssueChatWidgetInfo
 from .issue_custom_field_value import IssueCustomFieldValue
+from .issue_product_area import IssueProductArea
 from .microsoft_teams_info import MicrosoftTeamsInfo
 from .mini_account import MiniAccount
 from .mini_contact import MiniContact
@@ -201,6 +202,7 @@ class Issue(UniversalBaseModel):
     """
 
     parent_issue_group: typing.Optional[MiniIssue] = None
+    product_area: typing.Optional[IssueProductArea] = None
     reopened: bool = pydantic.Field()
     """
     Whether the issue has ever been reopened after being resolved.

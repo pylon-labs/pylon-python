@@ -86,7 +86,7 @@ class RawCallRecordingsClient:
             The iCalendar UID of the meeting invitation. Maximum 512 characters.
 
         custom_fields : typing.Optional[typing.Sequence[CustomFieldValue]]
-            Custom fields to set on the call recording. Use slugs from GET /custom-fields?object_type=meeting. Each entry needs a slug and either value or values, not both.
+            Custom fields to set on the call recording. Use slugs from GET /custom-fields?object_type=meeting. Each entry needs a slug and either value or values, not both. Recordings of the same meeting share custom fields. If more than one recording sets the same field, the latest value replaces the earlier one.
 
         meeting_url : typing.Optional[str]
             The URL participants used to join the live call. Maximum 2048 characters.
@@ -256,6 +256,16 @@ class RawCallRecordingsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SyncPager[CallRecording, SearchCallRecordingsResponseBody]:
         """
+        ### List all recordings
+
+        Omit `filter` to list every recording, newest first. To get the next page, send the same request with `cursor` set to `pagination.cursor`. Stop only when the response has no `pagination`: a page can have fewer rows than `limit`, or none, while more remain.
+
+        ### Restricted recordings
+
+        Recordings your token can't fully read are either left out or returned with only `id`, `title`, and `participant_emails`. In those rows, `summary` says that access is restricted, other fields are empty, and timestamps are `0001-01-01T00:00:00Z`. Requests for their transcripts return 404. This includes recordings with no linked account, unless the token's user was on the call.
+
+        ### Filterable fields
+
         Filterable fields and their allowed operators:
 
         Field | Allowed operators |
@@ -637,7 +647,7 @@ class RawCallRecordingsClient:
             The account ID to associate with the call recording. Pass an empty string to remove the account association.
 
         custom_fields : typing.Optional[typing.Sequence[CustomFieldValue]]
-            An array of custom fields to set on the call recording. Only passed in fields will be modified.
+            An array of custom fields to set on the call recording. Only passed in fields will be modified. Recordings of the same meeting share custom fields. If more than one recording sets the same field, the latest value replaces the earlier one.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -707,6 +717,17 @@ class RawCallRecordingsClient:
                 )
             if _response.status_code == 404:
                 raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorApiResponseBody,
+                        parse_obj_as(
+                            type_=ErrorApiResponseBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorApiResponseBody,
@@ -797,7 +818,7 @@ class AsyncRawCallRecordingsClient:
             The iCalendar UID of the meeting invitation. Maximum 512 characters.
 
         custom_fields : typing.Optional[typing.Sequence[CustomFieldValue]]
-            Custom fields to set on the call recording. Use slugs from GET /custom-fields?object_type=meeting. Each entry needs a slug and either value or values, not both.
+            Custom fields to set on the call recording. Use slugs from GET /custom-fields?object_type=meeting. Each entry needs a slug and either value or values, not both. Recordings of the same meeting share custom fields. If more than one recording sets the same field, the latest value replaces the earlier one.
 
         meeting_url : typing.Optional[str]
             The URL participants used to join the live call. Maximum 2048 characters.
@@ -967,6 +988,16 @@ class AsyncRawCallRecordingsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncPager[CallRecording, SearchCallRecordingsResponseBody]:
         """
+        ### List all recordings
+
+        Omit `filter` to list every recording, newest first. To get the next page, send the same request with `cursor` set to `pagination.cursor`. Stop only when the response has no `pagination`: a page can have fewer rows than `limit`, or none, while more remain.
+
+        ### Restricted recordings
+
+        Recordings your token can't fully read are either left out or returned with only `id`, `title`, and `participant_emails`. In those rows, `summary` says that access is restricted, other fields are empty, and timestamps are `0001-01-01T00:00:00Z`. Requests for their transcripts return 404. This includes recordings with no linked account, unless the token's user was on the call.
+
+        ### Filterable fields
+
         Filterable fields and their allowed operators:
 
         Field | Allowed operators |
@@ -1351,7 +1382,7 @@ class AsyncRawCallRecordingsClient:
             The account ID to associate with the call recording. Pass an empty string to remove the account association.
 
         custom_fields : typing.Optional[typing.Sequence[CustomFieldValue]]
-            An array of custom fields to set on the call recording. Only passed in fields will be modified.
+            An array of custom fields to set on the call recording. Only passed in fields will be modified. Recordings of the same meeting share custom fields. If more than one recording sets the same field, the latest value replaces the earlier one.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1421,6 +1452,17 @@ class AsyncRawCallRecordingsClient:
                 )
             if _response.status_code == 404:
                 raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorApiResponseBody,
+                        parse_obj_as(
+                            type_=ErrorApiResponseBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorApiResponseBody,

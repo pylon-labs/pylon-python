@@ -2169,7 +2169,7 @@ client.call_recordings.create(
 <dl>
 <dd>
 
-**custom_fields:** `typing.Optional[typing.List[CustomFieldValue]]` — Custom fields to set on the call recording. Use slugs from GET /custom-fields?object_type=meeting. Each entry needs a slug and either value or values, not both.
+**custom_fields:** `typing.Optional[typing.List[CustomFieldValue]]` — Custom fields to set on the call recording. Use slugs from GET /custom-fields?object_type=meeting. Each entry needs a slug and either value or values, not both. Recordings of the same meeting share custom fields. If more than one recording sets the same field, the latest value replaces the earlier one.
     
 </dd>
 </dl>
@@ -2256,6 +2256,16 @@ client.call_recordings.create(
 
 <dl>
 <dd>
+
+### List all recordings
+
+Omit `filter` to list every recording, newest first. To get the next page, send the same request with `cursor` set to `pagination.cursor`. Stop only when the response has no `pagination`: a page can have fewer rows than `limit`, or none, while more remain.
+
+### Restricted recordings
+
+Recordings your token can't fully read are either left out or returned with only `id`, `title`, and `participant_emails`. In those rows, `summary` says that access is restricted, other fields are empty, and timestamps are `0001-01-01T00:00:00Z`. Requests for their transcripts return 404. This includes recordings with no linked account, unless the token's user was on the call.
+
+### Filterable fields
 
 Filterable fields and their allowed operators:
 
@@ -2570,7 +2580,7 @@ client.call_recordings.update(
 <dl>
 <dd>
 
-**custom_fields:** `typing.Optional[typing.List[CustomFieldValue]]` — An array of custom fields to set on the call recording. Only passed in fields will be modified.
+**custom_fields:** `typing.Optional[typing.List[CustomFieldValue]]` — An array of custom fields to set on the call recording. Only passed in fields will be modified. Recordings of the same meeting share custom fields. If more than one recording sets the same field, the latest value replaces the earlier one.
     
 </dd>
 </dl>
@@ -6585,7 +6595,7 @@ Field | Values and behavior |
 `customer_portal_visible` | `true` or `false`. Issue groups always match `false`. |
 `reopened` | `true` or `false`. Set the first time an issue is reopened after being resolved; stays set and records no timestamp. |
 `parent_issue_group_id` | The ID of the issue group the issue belongs to. |
-`product_area` | A product area slug, such as `billing`. |
+`product_area` | A product area slug from `product_area.slug`, such as `billing` or `integrations/slack`. Matching a parent slug also matches its subareas. |
 `tags` | A tag name or ID. |
 `is_first_response_breach`, `is_resolution_breach` | `true` or `false`. Evaluated against the issue's stored `first_response_breach_time` / `resolution_breach_time` columns, which can differ from the SLA-record-backed `first_response_breached` / `resolution_breached` response fields when an SLA policy is applied after the issue already received a first response or resolution. |
 `ai_agent_has_been_assigned` | `true` or `false`. Matches issues an AI support agent has been assigned to. |
@@ -14940,6 +14950,82 @@ client.accounts.notebook_blocks.notes.create(
 <dd>
 
 **title:** `typing.Optional[str]` — An optional title for the note.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## CallRecordings Transcript
+<details><summary><code>client.call_recordings.transcript.<a href="src/usepylon/call_recordings/transcript/client.py">get</a>(...) -> GetCallRecordingTranscriptResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the full transcript and participants of a call recording. Requires access to the account linked to the recording, or to have been on the call; otherwise the response is 404. `messages` is empty until the transcript is available. Messages are sorted by `start_time`; messages with the same `start_time` may not be in the order they were spoken.
+
+**Rate limit:** 600 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from usepylon import Pylon
+from usepylon.environment import PylonEnvironment
+
+client = Pylon(
+    token="<token>",
+    environment=PylonEnvironment.US,
+)
+
+client.call_recordings.transcript.get(
+    call_recording_id="id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**call_recording_id:** `str` — The ID of the call recording to fetch the transcript for.
     
 </dd>
 </dl>

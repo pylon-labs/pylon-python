@@ -18,6 +18,19 @@ class EmailMessageInfo(UniversalBaseModel):
     The email addresses of the CC recipients of the message.
     """
 
+    dkim_from_domain_aligned: bool = pydantic.Field()
+    """
+    Whether a valid DKIM signature came from exactly the domain in from_email.
+    False when that was not confirmed, including signatures from a parent domain, a subdomain, or an email service.
+    """
+
+    dkim_status: str = pydantic.Field()
+    """
+    The DKIM result behind sender_authentication_status. One of "pass", "fail", or "unknown".
+    "pass" means a signature validated, from any domain. "fail" means the message was signed but no signature validated.
+    "unknown" means the message was unsigned or has no recorded result.
+    """
+
     from_email: str = pydantic.Field()
     """
     The email address of the sender of the message.
@@ -52,6 +65,13 @@ class EmailMessageInfo(UniversalBaseModel):
     mail Pylon sent, mail synced from a personal email integration, submissions stored as email
     messages, senders whose domain published no SPF or DKIM records to check against, and mail the
     provider did not scan that has no valid DKIM signature from the From domain.
+    """
+
+    spf_status: str = pydantic.Field()
+    """
+    The SPF result behind sender_authentication_status. One of "pass", "fail", or "unknown".
+    "unknown" includes a softfail, a sender domain with no SPF record, and mail with no recorded result.
+    "pass" does not mean the From address was authenticated.
     """
 
     to_emails: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
